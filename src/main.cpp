@@ -1,28 +1,25 @@
 #include <QApplication>
-#include <QDir>
-#include <QFile>
 #include <QIcon>
+#include <QResource>
 #include <SingleApplication>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
+#include "GuiLanguage.h"
+#include "GuiTheme.h"
 #include "Logger.hpp"
 #include "MainWindow.h"
-#include "Path.h"
-#include "utils/Utils.h"
+#include "AppPaths.h"
+#include "utils/WindowsVersion.h"
 #include "version.h"
-
-void loadQssStyle()
-{
-    // TODO:检测设置或系统颜色主题，应用对应样式表
-    QFile qssFile(":/qss/resources/style/style_white.qss");
-    if (qssFile.open(QIODevice::ReadOnly)) {
-        qApp->setStyleSheet(qssFile.readAll());
-    }
-    qssFile.close();
-}
 
 void initLogger()
 {
-    std::string filepath = QString(utils::Path::instance().logPath() + "/flowd.log").toStdString();
+    std::string filepath = QString(utils::AppPaths::instance().logDirectory() + "/flowd.log").toStdString();
     Log::instance("FlowD", filepath);
     Log::setLevel(1);
 }
@@ -42,8 +39,12 @@ int main(int argc, char* argv[])
     SingleApplication a(argc, argv);
     a.setApplicationName("FlowD");
 
+    // Link and register the Qt resources embedded in flowd_widgets.
+    Q_INIT_RESOURCE(resources);
+
     initLogger();
-    loadQssStyle();
+    applyGuiLanguage(savedGuiLanguage());
+    applySavedGuiTheme();
 
 #if defined(Q_OS_WIN)
     a.setWindowIcon(QIcon(":/resources/win/logo.ico"));
@@ -54,14 +55,12 @@ int main(int argc, char* argv[])
 #endif
 
     spdlog::info("App launched. Version:{}", VERSION_STR);
-    spdlog::info("Cache path:{}", utils::Path::instance().cachePath());
-    spdlog::info("Current system theme is {}", utils::isSystemThemeDark() ? "dark" : "light");
+    spdlog::info("Data directory:{}", utils::AppPaths::instance().dataDirectory());
 #ifdef Q_OS_WIN
-    spdlog::info("Current Windows system is win10 or greater: {}", utils::isWin11OrGreater());
+    spdlog::info("Current Windows system is Windows 11 or greater: {}", utils::isWin11OrGreater());
 #endif
 
     MainWindow w;
-    w.setWindowTitle("FlowD " + QString(VERSION_STR));
     w.show();
 
     QObject::connect(&a, &SingleApplication::instanceStarted, &w, &MainWindow::show);

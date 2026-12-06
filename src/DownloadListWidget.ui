@@ -20,6 +20,10 @@
    <string>Download List</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
    <item>
     <widget class="QTabWidget" name="tabWidget">
      <property name="currentIndex">
@@ -46,7 +50,36 @@
         <number>0</number>
        </property>
        <item>
-        <widget class="QListWidget" name="downloadingListWidget"/>
+        <widget class="QStackedWidget" name="DownloadingState">
+         <widget class="QWidget" name="DownloadingListPage">
+          <layout class="QVBoxLayout" name="DownloadingListLayout">
+           <property name="leftMargin"><number>0</number></property>
+           <property name="topMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+           <property name="bottomMargin"><number>0</number></property>
+           <item><widget class="QListWidget" name="downloadingListWidget"/></item>
+          </layout>
+         </widget>
+         <widget class="QFrame" name="DownloadingEmptyPage">
+          <property name="uiRole" stdset="0"><string notr="true">empty</string></property>
+          <layout class="QVBoxLayout" name="DownloadingEmptyLayout">
+           <property name="spacing"><number>9</number></property>
+           <item><spacer name="DownloadingTopStretch"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+           <item alignment="Qt::AlignHCenter">
+            <widget class="QLabel" name="DownloadingEmptyIcon">
+             <property name="uiRole" stdset="0"><string notr="true">emptyIcon</string></property>
+             <property name="minimumSize"><size><width>54</width><height>54</height></size></property>
+             <property name="alignment"><set>Qt::AlignCenter</set></property>
+             <property name="text"><string notr="true">↓</string></property>
+            </widget>
+           </item>
+           <item><widget class="QLabel" name="DownloadingEmptyTitle"><property name="uiRole" stdset="0"><string notr="true">sectionTitle</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="text"><string>No active downloads</string></property></widget></item>
+           <item><widget class="QLabel" name="DownloadingEmptySubtitle"><property name="uiRole" stdset="0"><string notr="true">muted</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Add a link to start downloading.</string></property></widget></item>
+             <item alignment="Qt::AlignHCenter"><widget class="QPushButton" name="emptyNewButton"><property name="text"><string>New Download</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+           <item><spacer name="DownloadingBottomStretch"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+          </layout>
+         </widget>
+        </widget>
        </item>
       </layout>
      </widget>
@@ -68,7 +101,36 @@
         <number>0</number>
        </property>
        <item>
-        <widget class="QListWidget" name="completedListWidget"/>
+        <widget class="QStackedWidget" name="CompletedState">
+         <widget class="QWidget" name="CompletedListPage">
+          <layout class="QVBoxLayout" name="CompletedListLayout">
+           <property name="leftMargin"><number>0</number></property>
+           <property name="topMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+           <property name="bottomMargin"><number>0</number></property>
+           <item><widget class="QListWidget" name="completedListWidget"/></item>
+          </layout>
+         </widget>
+         <widget class="QFrame" name="CompletedEmptyPage">
+          <property name="uiRole" stdset="0"><string notr="true">empty</string></property>
+          <layout class="QVBoxLayout" name="CompletedEmptyLayout">
+           <property name="spacing"><number>9</number></property>
+           <item><spacer name="CompletedTopStretch"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+           <item alignment="Qt::AlignHCenter">
+            <widget class="QLabel" name="CompletedEmptyIcon">
+             <property name="uiRole" stdset="0"><string notr="true">emptyIcon</string></property>
+             <property name="minimumSize"><size><width>54</width><height>54</height></size></property>
+             <property name="alignment"><set>Qt::AlignCenter</set></property>
+             <property name="text"><string notr="true">✓</string></property>
+            </widget>
+           </item>
+           <item><widget class="QLabel" name="CompletedEmptyTitle"><property name="uiRole" stdset="0"><string notr="true">sectionTitle</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="text"><string>No completed downloads</string></property></widget></item>
+           <item><widget class="QLabel" name="CompletedEmptySubtitle"><property name="uiRole" stdset="0"><string notr="true">muted</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Finished downloads will appear here.</string></property></widget></item>
+
+           <item><spacer name="CompletedBottomStretch"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+          </layout>
+         </widget>
+        </widget>
        </item>
       </layout>
      </widget>

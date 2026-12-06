@@ -2,24 +2,34 @@
 #include "ui_MainWindow.h"
 
 #include <QButtonGroup>
-#include <QDir>
+#include <QEvent>
+#include <QKeySequence>
+#include <QMessageBox>
+#include <QShortcut>
 #include <QStandardPaths>
-#include <QTimer>
+
 
 #include "AppConfig.h"
-#include "DownloadItemWidget.h"
+#include "GuiTheme.h"
+
 #include "DownloadListWidget.h"
 #include "HelpWidget.h"
 #include "NewDownloadDialog.h"
 #include "SettingsWidget.h"
-#include "logic/DownloadManager.h"
-#include "utils/Logger.hpp"
-#include "utils/Path.h"
+#include "DownloadTaskController.h"
 
-MainWindow::MainWindow(QWidget* parent)
-    : QWidget(parent), ui(new Ui::MainWindow), buttonGroup(new QButtonGroup(this)), sidebarMinimized(false)
+#include "utils/AppPaths.h"
+#include "version.h"
+
+MainWindow::MainWindow(QWidget* parent) : MainWindow(utils::AppPaths::instance().downloadHistoryPath(), parent) {}
+
+MainWindow::MainWindow(const QString& historyPath, QWidget* parent)
+    : QWidget(parent), ui(new Ui::MainWindow), buttonGroup(new QButtonGroup(this)),
+      controller(std::make_unique<DownloadTaskController>(historyPath))
 {
     ui->setupUi(this);
+    setWindowTitle("FlowD " VERSION_STR);
+    applySidebarIcons(*this);
 
     downloadListWidget = new DownloadListWidget(this);
     settingsWidget = new SettingsWidget(this);
@@ -44,10 +54,30 @@ MainWindow::MainWindow(QWidget* parent)
         sidebarMinimized = isMinimizeSidebar.value();
     }
     minimizeSidebar(sidebarMinimized);
+    refreshNavigationText();
+    new QShortcut(QKeySequence::New, this, this, &MainWindow::newDownloadTask);
 
     connect(buttonGroup, &QButtonGroup::idClicked, this, &MainWindow::toolButtonClicked);
     connect(ui->menuToolButton, &QToolButton::clicked, this, &MainWindow::onToolMenuClicked);
     connect(ui->newDownloadToolButton, &QToolButton::clicked, this, &MainWindow::newDownloadTask);
+    connect(downloadListWidget, &DownloadListWidget::newDownloadRequested, this, &MainWindow::newDownloadTask);
+    connect(controller.get(), &DownloadTaskController::changed, downloadListWidget, &DownloadListWidget::updateTask);
+    connect(controller.get(), &DownloadTaskController::progress, downloadListWidget, &DownloadListWidget::updateProgress);
+    connect(controller.get(), &DownloadTaskController::removed, downloadListWidget, &DownloadListWidget::removeTask);
+    connect(downloadListWidget, &DownloadListWidget::toggleRequested, controller.get(), &DownloadTaskController::toggle);
+    connect(downloadListWidget, &DownloadListWidget::removeRequested, controller.get(), &DownloadTaskController::remove);
+    connect(controller.get(), &DownloadTaskController::persistenceError, this, [this](const QString& error) {
+        QMessageBox::warning(this, tr("Download history"), tr("Could not update download history: %1").arg(error));
+    }, Qt::QueuedConnection);
+    connect(controller.get(), &DownloadTaskController::fileRemovalError, this, [this](const QString& error) {
+        auto* box = new QMessageBox(QMessageBox::Warning, tr("Remove download"), error, QMessageBox::Ok, this);
+        box->setAttribute(Qt::WA_DeleteOnClose);
+        box->setWindowModality(Qt::WindowModal);
+        box->setTextFormat(Qt::PlainText);
+        box->setInformativeText(tr("The download was not removed from the list."));
+        box->show();
+    }, Qt::QueuedConnection);
+    controller->restore();
 }
 
 MainWindow::~MainWindow()
@@ -55,24 +85,38 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-// This function sets the display mode of the main tab to show only icons or both icons and text
 void MainWindow::minimizeSidebar(bool minimize)
 {
-    if (minimize) {
-        for (const auto& button : buttonGroup->buttons()) {
-            qobject_cast<QToolButton*>(button)->setToolButtonStyle(Qt::ToolButtonIconOnly);
-            qobject_cast<QToolButton*>(button)->setFixedWidth(40);
-        }
-        ui->newDownloadToolButton->setToolButtonStyle(Qt::ToolButtonIconOnly);
-        ui->newDownloadToolButton->setFixedWidth(40);
+    ui->sidebar->setFixedWidth(minimize ? 65 : 193);
+    ui->brandLabel->setVisible(!minimize);
+    const auto mode = minimize ? Qt::ToolButtonIconOnly : Qt::ToolButtonTextBesideIcon;
+    for (auto* button : {ui->downloadListToolButton, ui->settingsToolButton, ui->helpToolButton,
+                         ui->newDownloadToolButton}) {
+        button->setToolButtonStyle(mode);
+        button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     }
-    else {
-        for (const auto& button : buttonGroup->buttons()) {
-            qobject_cast<QToolButton*>(button)->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-            qobject_cast<QToolButton*>(button)->setFixedWidth(200);
-        }
-        ui->newDownloadToolButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-        ui->newDownloadToolButton->setFixedWidth(200);
+}
+
+void MainWindow::refreshNavigationText()
+{
+    for (auto* button : {ui->downloadListToolButton, ui->settingsToolButton, ui->helpToolButton,
+                         ui->newDownloadToolButton})
+        button->setToolTip(button->text());
+    ui->menuToolButton->setToolTip(sidebarMinimized ? tr("Expand sidebar") : tr("Collapse sidebar"));
+    ui->menuToolButton->setAccessibleName(ui->menuToolButton->toolTip());
+    const auto page = ui->stackedWidget->currentIndex();
+    ui->pageSubtitle->setVisible(page == 2);
+    switch (page) {
+    case 1:
+        ui->pageTitle->setText(ui->settingsToolButton->text());
+        break;
+    case 2:
+        ui->pageTitle->setText(ui->helpToolButton->text());
+        ui->pageSubtitle->setText(tr("Find diagnostic information for your downloads."));
+        break;
+    default:
+        ui->pageTitle->setText(ui->downloadListToolButton->text());
+        break;
     }
 }
 
@@ -80,62 +124,41 @@ void MainWindow::onToolMenuClicked()
 {
     sidebarMinimized = !sidebarMinimized;
     minimizeSidebar(sidebarMinimized);
+    refreshNavigationText();
     AppConfig::instance().setBasic<bool>("minimizeSidebar", sidebarMinimized);
 }
 
 void MainWindow::toolButtonClicked(int index)
 {
     ui->stackedWidget->setCurrentIndex(index);
+    refreshNavigationText();
 }
 
 void MainWindow::newDownloadTask()
 {
-    QScopedPointer<NewDownloadDialog> newDownloadDialog(new NewDownloadDialog);
-
-    if (newDownloadDialog->exec() == QDialog::Rejected) {
-        return;
-    }
-
-    auto url = newDownloadDialog->downloadUrl().toStdString();
-    if (url.empty()) {
-        spdlog::warn("New download task, but url is empty");
-        return;
-    }
-    spdlog::info("New download task, url:{}", url);
-
-    QString saveFileDir = newDownloadDialog->saveFilePath();
-    if (saveFileDir.isEmpty()) {
-        saveFileDir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
-    }
-    auto threadCount = newDownloadDialog->threadCount();
-
-    // add download task to DownloadManager
-    DownloadItemInfo itemInfo;
-    itemInfo.url = url;
-    itemInfo.saveDir = saveFileDir.toStdString();
-    itemInfo.threadNum = threadCount;
-
-    auto id = DownloadManager::instance().addTask(itemInfo);
-    DownloadItemWidget* item = new DownloadItemWidget(id, downloadListWidget);
-
-    downloadListWidget->addDownloadingItem(item);
-
-    QMetaObject::invokeMethod(item, [item, id] {
-        if (auto taskInfo = DownloadManager::instance().downloadTaskInfo(id); taskInfo.has_value()) {
-            const auto& fileInfo = taskInfo.value();
-            item->setDownloadItemInfo(fileInfo);
+    NewDownloadDialog dialog(this);
+    while (dialog.exec() == QDialog::Accepted) {
+        auto directory = dialog.saveFilePath();
+        if (directory.isEmpty()) {
+            directory = QString::fromStdString(AppConfig::instance().getBasic<std::string>("save_path").value_or(""));
+            if (directory.isEmpty())
+                directory = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
         }
-        else {
-            spdlog::warn("Get null file info from DownloadManager");
+        const auto error = controller->add(dialog.downloadUrl(), directory, static_cast<int>(dialog.threadCount()));
+        if (error.isEmpty()) {
+            toolButtonClicked(0);
+            ui->downloadListToolButton->setChecked(true);
+            return;
         }
-    });
+        QMessageBox::warning(&dialog, tr("New download"), error.toHtmlEscaped());
+    }
+}
 
-    DownloadManager::instance().setDownloadCompleteCallback(id, [id, item]() {
-        emit item->completeDownloadFromTaskSignal();
-    });
-    DownloadManager::instance().setProgressCallback(
-        id, [item](auto total, auto downloaded, auto speed, auto remainingTime) {
-            emit item->progressUpdateFromTaskSignal(total, downloaded, speed, remainingTime);
-        });
-    DownloadManager::instance().startTask(id);
+void MainWindow::changeEvent(QEvent* event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange) {
+        ui->retranslateUi(this);
+        refreshNavigationText();
+    }
 }

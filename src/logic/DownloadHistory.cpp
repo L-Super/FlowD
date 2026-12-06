@@ -11,7 +11,7 @@
 #include <QVariant>
 
 #include "Logger.hpp"
-#include "Path.h"
+#include "AppPaths.h"
 
 struct DownloadHistory::Impl {
     QSqlDatabase db_;
@@ -19,12 +19,12 @@ struct DownloadHistory::Impl {
 
 DownloadHistory::DownloadHistory() : impl(std::make_unique<Impl>())
 {
-    if (!QFile::exists(utils::Path::instance().sqlFilePath())) {
+    if (!QFile::exists(utils::AppPaths::instance().downloadHistoryPath())) {
         createDB();
     }
     else {
         QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
-        db.setDatabaseName(utils::Path::instance().sqlFilePath());
+        db.setDatabaseName(utils::AppPaths::instance().downloadHistoryPath());
         if (!db.open()) {
             spdlog::error("Could not connect to database. Error:{}", db.lastError().text());
             return;
@@ -41,7 +41,7 @@ DownloadHistory::~DownloadHistory()
 bool DownloadHistory::createDB()
 {
     QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
-    db.setDatabaseName(utils::Path::instance().sqlFilePath());
+    db.setDatabaseName(utils::AppPaths::instance().downloadHistoryPath());
     if (!db.open()) {
         spdlog::error("Could not connect to database. Error:{}", db.lastError().text());
         return false;

@@ -5,6 +5,7 @@
         <file>resources/mac/logo.icns</file>
     </qresource>
     <qresource prefix="/qss">
+        <file>resources/style/widgets.qss</file>
         <file>resources/style/style_black.qss</file>
         <file>resources/style/style_white.qss</file>
     </qresource>
@@ -12,6 +13,8 @@
         <file>resources/icons/black/delete.svg</file>
         <file>resources/icons/black/downloadlist.svg</file>
         <file>resources/icons/black/help.svg</file>
+        <file>resources/icons/black/chevron.svg</file>
+        <file>resources/icons/black/chevron-up.svg</file>
         <file>resources/icons/black/menu.svg</file>
         <file>resources/icons/black/new.svg</file>
         <file>resources/icons/black/openfolder.svg</file>
@@ -19,6 +22,8 @@
         <file>resources/icons/black/start.svg</file>
         <file>resources/icons/white/downloadlist.svg</file>
         <file>resources/icons/white/help.svg</file>
+        <file>resources/icons/white/chevron.svg</file>
+        <file>resources/icons/white/chevron-up.svg</file>
         <file>resources/icons/white/menu.svg</file>
         <file>resources/icons/white/new.svg</file>
         <file>resources/icons/white/settings.svg</file>

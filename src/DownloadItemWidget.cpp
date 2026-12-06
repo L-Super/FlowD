@@ -1,199 +1,197 @@
 #include "DownloadItemWidget.h"
+#include "FileInformationWidget.h"
 #include "ui_DownloadItemWidget.h"
 
+#include <QCheckBox>
 #include <QDesktopServices>
-#include <QDir>
+#include <QEvent>
 #include <QFileInfo>
-#include <QListWidgetItem>
+#include <QLocale>
 #include <QMessageBox>
+#include <QStyle>
 #include <QUrl>
 
-#include "Logger.hpp"
-#include "logic/DownloadManager.h"
+#include <algorithm>
 
 namespace {
-std::string convertBytesToReadable(double bytes)
+
+QString formatDownloadSpeed(double bytesPerSecond)
 {
-    const std::array<std::string, 5> units = {"Bytes", "KB", "MB", "GB", "TB"};
-
-    int i = 0;
-    // 将字节转换为更大的单位
-    while (bytes >= 1024 && i < static_cast<int>(units.size()) - 1) {
-        bytes /= 1024;
-        i++;
-    }
-
-    return fmt::format("{:.2f} {}", bytes, units[i]);
+    constexpr auto kibibyte = 1024;
+    constexpr auto mebibyte = kibibyte * 1024;
+    if (bytesPerSecond >= mebibyte)
+        return QString::number(bytesPerSecond / mebibyte, 'f', 2) + " MiB/s";
+    if (bytesPerSecond >= kibibyte)
+        return QString::number(bytesPerSecond / kibibyte, 'f', 2) + " KiB/s";
+    return QString::number(bytesPerSecond, 'f', 2) + " B/s";
 }
 
-int convertProgressValue(unsigned long current, unsigned long total, int maxVal = 100)
-{
-    if (total == 0 || maxVal == 0) {
-        // 避免除以零
-        return 0;
-    }
-
-    // 计算进度的比例
-    double ratio = static_cast<double>(current) / total;
-
-    // 将比例映射到进度条的最大值
-    int mappedValue = static_cast<int>(ratio * maxVal);
-
-    // 确保不会超出进度条的最大值
-    if (mappedValue > maxVal) {
-        return maxVal;
-    }
-
-    return mappedValue;
-}
-
-std::string convertDownloadSpeed(unsigned long bytesPerSecond)
-{
-    double speed = static_cast<double>(bytesPerSecond);
-    std::string unit = "B/s";
-
-    if (speed >= 1024 * 1024) {
-        // 转换为MB/s
-        speed /= 1024 * 1024;
-        unit = "MB/s";
-    }
-    else if (speed >= 1024) {
-        // 转换为KB/s
-        speed /= 1024;
-        unit = "KB/s";
-    }
-
-    return fmt::format("{:.2f} {}", speed, unit);
-}
-
-std::string convertRemainingTime(double seconds)
-{
-    if (seconds >= 60) {
-        double minutes = seconds / 60;
-        return fmt::format("{:.2f} min", minutes);
-    }
-    else {
-        return fmt::format("{:.2f} s", seconds);
-    }
-}
 } // namespace
 
-DownloadItemWidget::DownloadItemWidget(size_t id, QWidget* parent)
-    : QWidget(parent), ui(new Ui::DownloadItemWidget), taskID(id), progressMaximum(100)
+DownloadItemWidget::DownloadItemWidget(const DownloadTaskRecord& task, QWidget* parent)
+    : QWidget(parent), ui(new Ui::DownloadItemWidget)
 {
     ui->setupUi(this);
-
-    ui->progressBar->setMaximum(progressMaximum);
-    ui->progressBar->setMinimum(0);
-    ui->pauseButton->setProperty("isPaused", false);
-    connect(ui->pauseButton, &QPushButton::clicked, this, &DownloadItemWidget::onPauseButtonClicked);
-    connect(ui->deleteButton, &QPushButton::clicked, this, &DownloadItemWidget::onDeleteButtonClicked);
-    connect(ui->openFileButton, &QPushButton::clicked, this, &DownloadItemWidget::onOpenFileButtonClicked);
-    connect(ui->moreInfoButton, &QPushButton::clicked, this, &DownloadItemWidget::onMoreInfoButtonClicked);
-    connect(this, &DownloadItemWidget::progressUpdateFromTaskSignal, this, &DownloadItemWidget::onProgressUpdate,
-            Qt::QueuedConnection);
-    connect(this, &DownloadItemWidget::completeDownloadFromTaskSignal, this, &DownloadItemWidget::onCompleteDownload,
-            Qt::QueuedConnection);
+    ui->fileNameLabel->setTextFormat(Qt::PlainText);
+    ui->fileNameLabel->installEventFilter(this);
+    connect(ui->pauseButton, &QPushButton::clicked, this, [this] { emit toggleRequested(task_.id); });
+    connect(ui->deleteButton, &QPushButton::clicked, this, &DownloadItemWidget::confirmRemoval);
+    ui->deleteButton->setToolTip(tr("Remove this download from the list"));
+    connect(ui->openFileButton, &QPushButton::clicked, this, &DownloadItemWidget::openFile);
+    connect(ui->moreInfoButton, &QPushButton::clicked, this, &DownloadItemWidget::showDetails);
+    setTask(task);
 }
 
 DownloadItemWidget::~DownloadItemWidget()
 {
-    spdlog::debug(__func__);
+    ui->fileNameLabel->removeEventFilter(this);
     delete ui;
 }
 
-void DownloadItemWidget::setDownloadTaskID(size_t id)
+void DownloadItemWidget::setTask(const DownloadTaskRecord& task, double speed)
 {
-    taskID = id;
-}
-
-size_t DownloadItemWidget::downloadTaskID() const
-{
-    return taskID;
-}
-
-void DownloadItemWidget::setPauseButtonVisible(bool visible)
-{
-    ui->pauseButton->setVisible(visible);
-}
-
-void DownloadItemWidget::setDownloadItemInfo(const DownloadItemInfo& info)
-{
-    fileInfo = info;
-    ui->fileNameLabel->setText(QString::fromStdString(fileInfo.filename));
-    auto fileSizeStr = convertBytesToReadable(fileInfo.totalBytes);
-    ui->fileSizeLabel->setText(QString::fromStdString(fileSizeStr));
-}
-
-const DownloadItemInfo& DownloadItemWidget::downloadItemInfo() const
-{
-    return fileInfo;
-}
-
-void DownloadItemWidget::onPauseButtonClicked(bool /*checked*/)
-{
-    // TODO: change icon
-    if (ui->pauseButton->property("isPause").toBool()) {
-        ui->pauseButton->setText(tr("Continue"));
-        ui->pauseButton->setProperty("isPaused", false);
-        DownloadManager::instance().resumeTask(taskID);
+    if (task_.destination != task.destination) {
+        fileName_ = QFileInfo(task.destination).fileName();
+        ui->fileNameLabel->setAccessibleName(fileName_);
+        ui->fileNameLabel->setToolTip(QString{"<qt>%1</qt>"}.arg(task.destination.toHtmlEscaped()));
+        updateFileName();
     }
-    else {
-        ui->pauseButton->setText(tr("Pause"));
-        ui->pauseButton->setProperty("isPaused", true);
-        ui->speedLabel->clear();
-        ui->remainTimeLabel->clear();
-        DownloadManager::instance().pauseTask(taskID);
+    task_ = task;
+    speed_ = speed;
+    refreshTaskDisplay();
+}
+
+void DownloadItemWidget::refreshTaskDisplay()
+{
+    const auto& task = task_;
+    const auto speed = speed_;
+    const bool completed = task.state == DownloadTaskState::Completed;
+    const bool running = task.state == DownloadTaskState::Running;
+    const bool pausing = task.state == DownloadTaskState::Pausing;
+    ui->fileBadge->setText(completed ? "✓" : "↓");
+    ui->pauseButton->setVisible(!completed);
+    ui->pauseButton->setChecked(!running);
+    ui->pauseButton->setEnabled(!pausing);
+    ui->pauseButton->setText(running ? tr("Pause") : pausing ? tr("Pausing…") :
+                            task.state == DownloadTaskState::Failed ? tr("Retry") : tr("Continue"));
+    ui->openFileButton->setEnabled(completed && !task.files.isEmpty());
+    ui->deleteButton->setEnabled(!running && !pausing);
+    const QLocale locale;
+    ui->fileSizeLabel->setText(task.total < 0 ? tr("Unknown") : locale.formattedDataSize(task.total));
+    ui->remainTimeLabel->setText(tr("—"));
+    ui->speedLabel->setText(tr("—"));
+    if (running && speed > 0) {
+        ui->speedLabel->setText(formatDownloadSpeed(speed));
+        if (task.total >= task.received)
+            ui->remainTimeLabel->setText(tr("%1 s").arg(locale.toString(static_cast<double>(task.total - task.received) / speed, 'f', 0)));
     }
+    updateProgressDisplay(task);
 }
 
-void DownloadItemWidget::onDeleteButtonClicked()
+void DownloadItemWidget::updateProgressDisplay(const DownloadTaskRecord& task)
 {
-    // TODO: confirm weather to remove the file
-    DownloadManager::instance().removeTask(taskID);
+    const bool completed = task.state == DownloadTaskState::Completed;
+    const bool indeterminate = task.state == DownloadTaskState::Running && task.total < 0;
+    auto* bar = ui->progressBar;
+    bar->setRange(0, indeterminate ? 0 : 100);
+    bar->setValue(completed ? 100 : task.total > 0
+        ? static_cast<int>(100.0 * static_cast<double>(std::clamp<qint64>(task.received, 0, task.total)) /
+                           static_cast<double>(task.total)) : 0);
 
-    // Request the ListWidget to remove this
-    emit removeItemSignal();
-}
-
-void DownloadItemWidget::onOpenFileButtonClicked()
-{
-    QFileInfo info(QString::fromStdString(fileInfo.filenamePath));
-    QString savedFilePathName = info.absoluteFilePath();
-    QUrl fileUrl = QUrl::fromLocalFile(savedFilePathName);
-    if (!QDesktopServices::openUrl(fileUrl)) {
-        QMessageBox::critical(this, tr("Error"),
-                              tr("Failed in opening %1 !\nPlease check whether the file exists and the "
-                                 "application can access the file.")
-                                  .arg(QDir::toNativeSeparators(savedFilePathName)));
-        spdlog::error("Failed to open the file: {}", savedFilePathName);
+    QString state;
+    QString status;
+    switch (task.state) {
+    case DownloadTaskState::Running:
+        state = "running";
+        if (indeterminate)
+            status = tr("Downloading…");
+        break;
+    case DownloadTaskState::Pausing:
+        state = "paused";
+        status = tr("Pausing…");
+        break;
+    case DownloadTaskState::Paused:
+        state = "paused";
+        status = tr("Paused");
+        break;
+    case DownloadTaskState::Failed:
+        state = "failed";
+        status = tr("Failed");
+        break;
+    case DownloadTaskState::Completed:
+        state = "completed";
+        break;
     }
-}
-
-void DownloadItemWidget::onMoreInfoButtonClicked() {}
-
-void DownloadItemWidget::onProgressUpdate(unsigned long total, unsigned long downloaded, unsigned long speed,
-                                          double remainTime)
-{
-    if (downloaded == 0)
-        return;
-    if (fileInfo.totalBytes == 0) {
-        fileInfo.totalBytes = total;
-        auto fileSizeStr = convertBytesToReadable(fileInfo.totalBytes);
-        ui->fileSizeLabel->setText(QString::fromStdString(fileSizeStr));
+    if (bar->property("progressState").toString() != state) {
+        bar->setProperty("progressState", state);
+        // Re-evaluate the theme selector only when the visual state changes.
+        bar->style()->unpolish(bar);
+        bar->style()->polish(bar);
+        bar->update();
     }
-    ui->progressBar->setValue(convertProgressValue(downloaded, total));
-    ui->speedLabel->setText(QString::fromStdString(convertDownloadSpeed(speed)));
-    ui->remainTimeLabel->setText(QString::fromStdString(convertRemainingTime(remainTime)));
+
+    const auto percent = completed || task.total >= 0 ? bar->text() : QString{};
+    ui->progressLabel->setText(status.isEmpty() ? percent : percent.isEmpty() ? status : tr("%1 · %2").arg(status, percent));
+    const auto toolTip = task.error.isEmpty() ? QString{} : QString{"<qt>%1</qt>"}.arg(task.error.toHtmlEscaped());
+    bar->setToolTip(toolTip);
+    ui->progressLabel->setToolTip(toolTip);
 }
 
-void DownloadItemWidget::onCompleteDownload()
+bool DownloadItemWidget::eventFilter(QObject* watched, QEvent* event)
 {
-    ui->pauseButton->hide();
-    ui->progressBar->setValue(100);
+    if (watched == ui->fileNameLabel && (event->type() == QEvent::Resize || event->type() == QEvent::FontChange))
+        updateFileName();
+    return QWidget::eventFilter(watched, event);
+}
 
-    emit completeDownloadSignal();
+void DownloadItemWidget::updateFileName()
+{
+    auto* label = ui->fileNameLabel;
+    label->setText(label->fontMetrics().elidedText(fileName_, Qt::ElideMiddle, label->contentsRect().width()));
+}
 
-    // when complete download, clean the task
-    DownloadManager::instance().removeTask(taskID);
+void DownloadItemWidget::openFile()
+{
+    const auto target = task_.files.size() == 1 ? task_.files.front() : task_.destination;
+    if (!QFileInfo::exists(target) || !QDesktopServices::openUrl(QUrl::fromLocalFile(target)))
+        QMessageBox::warning(this, tr("Error"), tr("Could not open the downloaded file or folder."));
+}
+
+void DownloadItemWidget::confirmRemoval()
+{
+    auto* box = new QMessageBox(QMessageBox::Question, tr("Remove download"),
+                                tr("Remove this download from the list?"), QMessageBox::Ok | QMessageBox::Cancel,
+                                window());
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    box->setWindowModality(Qt::WindowModal);
+    box->setTextFormat(Qt::PlainText);
+    box->setInformativeText(fileName_);
+    box->button(QMessageBox::Ok)->setText(tr("Remove"));
+    box->setDefaultButton(QMessageBox::Cancel);
+    box->setEscapeButton(QMessageBox::Cancel);
+    if (task_.state == DownloadTaskState::Completed && !task_.files.isEmpty())
+        box->setCheckBox(new QCheckBox(tr("Also permanently delete the downloaded files")));
+    connect(box, &QMessageBox::finished, this, [this, box, id = task_.id](int result) {
+        if (result == QMessageBox::Ok)
+            emit removeRequested(id, box->checkBox() && box->checkBox()->isChecked());
+    });
+    box->show();
+}
+
+void DownloadItemWidget::showDetails()
+{
+    auto* details = new FileInformationWidget(task_, window());
+    details->setAttribute(Qt::WA_DeleteOnClose);
+    details->open();
+}
+
+void DownloadItemWidget::changeEvent(QEvent* event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange) {
+        ui->retranslateUi(this);
+        ui->deleteButton->setToolTip(tr("Remove this download from the list"));
+        updateFileName();
+        refreshTaskDisplay();
+    }
 }

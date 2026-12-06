@@ -1,6 +1,8 @@
 #pragma once
 
-#include <QWidget>
+#include "DownloadTaskRecord.h"
+
+#include <QDialog>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -8,22 +10,19 @@ namespace Ui {
 }
 QT_END_NAMESPACE
 
-class FileInformationWidget : public QWidget {
+class FileInformationWidget : public QDialog {
     Q_OBJECT
 
 public:
-    explicit FileInformationWidget(QString FileName, QString SavedFilePath, QString URL, qint64 FileSize,
-                                   QString Status, QWidget* parent = nullptr);
+    explicit FileInformationWidget(const DownloadTaskRecord& task, QWidget* parent = nullptr);
     ~FileInformationWidget() override;
 
-private:
-    Ui::FileInformationWidget* ui;
-    QString fileName;
-    QString savedFilePath;
-    QString url;
-    QString status;
-    qint64 fileSize;
+protected:
+    void changeEvent(QEvent* event) override;
 
-    void iniUi();
-    void connectSlots();
+private:
+    void refreshStatus();
+
+    Ui::FileInformationWidget* ui;
+    DownloadTaskRecord task_;
 };

@@ -13,6 +13,28 @@
   <property name="windowTitle">
    <string>Help</string>
   </property>
+  <layout class="QVBoxLayout" name="helpLayout">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QFrame" name="logsCard">
+     <property name="uiRole" stdset="0"><string notr="true">surface</string></property>
+     <layout class="QVBoxLayout" name="logsLayout">
+      <property name="leftMargin"><number>20</number></property>
+      <property name="topMargin"><number>18</number></property>
+      <property name="rightMargin"><number>20</number></property>
+      <property name="bottomMargin"><number>18</number></property>
+      <property name="spacing"><number>10</number></property>
+      <item><widget class="QLabel" name="logsTitle"><property name="uiRole" stdset="0"><string notr="true">sectionTitle</string></property><property name="text"><string>Download Logs</string></property></widget></item>
+      <item><widget class="QLabel" name="downloadLogsLabel"><property name="uiRole" stdset="0"><string notr="true">muted</string></property><property name="text"><string>Download diagnostics are recorded in flowd.log.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item alignment="Qt::AlignLeft"><widget class="QPushButton" name="openLogFolderButton"><property name="text"><string>Open Log Folder</string></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item><spacer name="helpStretch"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+  </layout>
  </widget>
  <resources/>
  <connections/>

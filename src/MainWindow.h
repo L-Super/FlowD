@@ -1,6 +1,6 @@
 #pragma once
 
-#include <QList>
+#include <memory>
 #include <QWidget>
 
 QT_BEGIN_NAMESPACE
@@ -8,6 +8,8 @@ namespace Ui {
     class MainWindow;
 }
 QT_END_NAMESPACE
+
+class DownloadTaskController;
 
 class QButtonGroup;
 class DownloadListWidget;
@@ -19,7 +21,11 @@ class MainWindow : public QWidget {
 
 public:
     explicit MainWindow(QWidget* parent = nullptr);
+    explicit MainWindow(const QString& historyPath, QWidget* parent = nullptr);
     ~MainWindow() override;
+
+protected:
+    void changeEvent(QEvent* event) override;
 
 protected slots:
     void onToolMenuClicked();
@@ -28,6 +34,7 @@ protected slots:
 
 private:
     void minimizeSidebar(bool minimize);
+    void refreshNavigationText();
 
 private:
     Ui::MainWindow* ui;
@@ -35,5 +42,6 @@ private:
     SettingsWidget* settingsWidget;
     HelpWidget* helpWidget;
     QButtonGroup* buttonGroup;
-    bool sidebarMinimized; // sidebar status
+    bool sidebarMinimized = false;
+    std::unique_ptr<DownloadTaskController> controller;
 };

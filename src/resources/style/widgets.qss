@@ -1,0 +1,106 @@
+/* Shared widget styling. GuiTheme supplies the color tokens for both palettes. */
+MainWindow, NewDownloadDialog, FileInformationWidget { background: @canvas@; }
+QWidget { color: @ink@; }
+QWidget:disabled { color: @disabled@; }
+QLabel#brandLabel { font-size: 21px; font-weight: 700; }
+QLabel#pageTitle, QLabel[uiRole="dialogTitle"] { font-size: 28px; font-weight: 700; }
+QLabel#pageSubtitle, QLabel[uiRole="muted"] { color: @muted@; }
+QLabel#pageSubtitle { font-size: 14px; padding-top: 4px; }
+QLabel[uiRole="sectionTitle"] { font-size: 16px; font-weight: 650; }
+QFrame#sidebar { background: @sidebar@; border-right: 1px solid @line@; }
+
+QToolButton, QPushButton { border-radius: 8px; padding: 6px 12px; min-height: 20px; }
+QToolButton { background: transparent; border: 1px solid transparent; }
+QToolButton:hover { background: @hover@; }
+QToolButton:pressed { background: @pressed@; }
+QFrame#sidebar QToolButton { min-height: 28px; font-size: 14px; font-weight: 600; padding: 5px 8px; }
+QFrame#sidebar QToolButton#menuToolButton { padding: 0; }
+QFrame#sidebar QToolButton:checked { background: @tint@; color: @tintInk@; }
+QPushButton { background: @surface@; border: 1px solid @line@; }
+QPushButton:hover { background: @hover@; border-color: @control@; }
+QPushButton:pressed { background: @pressed@; }
+QPushButton:disabled { color: @disabled@; background: @field@; border-color: @line@; }
+QToolButton#newDownloadToolButton, QPushButton#emptyNewButton, QPushButton#okButton {
+    background: @accent@; border-color: @accent@; color: white; font-weight: 650;
+}
+QToolButton#newDownloadToolButton:hover, QPushButton#emptyNewButton:hover, QPushButton#okButton:hover {
+    background: @accentHover@; border-color: @accentHover@;
+}
+QToolButton#newDownloadToolButton:pressed, QPushButton#emptyNewButton:pressed, QPushButton#okButton:pressed {
+    background: @accentDown@; border-color: @accentDown@;
+}
+QToolButton:focus, QPushButton:focus, QCheckBox:focus, QTabBar::tab:focus { border: 1px solid @focus@; }
+
+QFrame[uiRole="surface"], QFrame[uiRole="empty"], DownloadItemWidget QFrame#frame {
+    background: @surface@; border: 1px solid @line@; border-radius: 12px;
+}
+QLabel[uiRole="emptyIcon"], QLabel#fileBadge {
+    background: @tint@; color: @tintInk@; border-radius: 10px; font-size: 20px; font-weight: 700;
+}
+QLabel[uiRole="emptyIcon"] { border-radius: 15px; font-size: 25px; }
+DownloadItemWidget QLabel#fileNameLabel { font-size: 15px; font-weight: 650; }
+DownloadItemWidget QLabel[uiRole="metric"] { color: @muted@; }
+DownloadItemWidget QLabel#progressLabel { color: @ink@; font-weight: 650; }
+DownloadItemWidget QPushButton { padding: 3px 8px; min-height: 18px; border-radius: 6px; }
+DownloadItemWidget QPushButton#pauseButton:enabled { background: @tint@; color: @tintInk@; border-color: transparent; }
+DownloadItemWidget QPushButton#pauseButton:enabled:hover { background: @hover@; }
+DownloadItemWidget QPushButton#pauseButton:focus { border-color: @focus@; }
+
+QListWidget#downloadingListWidget, QListWidget#completedListWidget, QScrollArea#settingsScroll,
+QWidget#settingsScrollContent { background: transparent; border: none; }
+QTabWidget#tabWidget::pane { border: none; padding-top: 9px; }
+QTabBar::tab, QPushButton#basicTabButton, QPushButton#advanceTabButton {
+    background: transparent; border: 1px solid transparent; border-radius: 8px;
+    color: @muted@; font-weight: 600; padding: 7px 14px; min-height: 19px;
+}
+QTabBar::tab { margin-right: 5px; }
+QTabBar::tab:hover, QPushButton#basicTabButton:hover, QPushButton#advanceTabButton:hover { background: @hover@; }
+QTabBar::tab:selected, QPushButton#basicTabButton:checked, QPushButton#advanceTabButton:checked {
+    background: @tint@; color: @tintInk@;
+}
+QTabBar::tab:focus, QPushButton#basicTabButton:focus, QPushButton#advanceTabButton:focus { border-color: @focus@; }
+
+QLineEdit, QPlainTextEdit, QComboBox, QSpinBox {
+    background: @field@; border: 1px solid @control@; border-radius: 7px;
+    padding: 5px 10px;
+    selection-background-color: @accent@; selection-color: white;
+}
+/* Dialog text editors size themselves from their layout and font. */
+QLineEdit, QComboBox, QSpinBox, SettingsAdvancedWidget QPlainTextEdit { min-height: 21px; }
+QLineEdit:focus, QPlainTextEdit:focus, QComboBox:focus, QSpinBox:focus { border-color: @focus@; }
+QLineEdit[readOnly="true"] { border-color: @line@; }
+QLineEdit[readOnly="true"]:focus { border-color: @focus@; }
+QSpinBox { padding-right: 28px; }
+QSpinBox::up-button, QSpinBox::down-button {
+    subcontrol-origin: padding; width: 24px; border: none; background: transparent;
+}
+QSpinBox::up-button { subcontrol-position: top right; border-top-right-radius: 6px; }
+QSpinBox::down-button { subcontrol-position: bottom right; border-bottom-right-radius: 6px; }
+QSpinBox::up-button:hover, QSpinBox::down-button:hover { background: @hover@; }
+QSpinBox::up-arrow { image: url(@chevronUp@); width: 10px; height: 10px; }
+QSpinBox::down-arrow { image: url(@chevron@); width: 10px; height: 10px; }
+QComboBox { padding-right: 32px; }
+QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: top right; width: 25px; border: none; }
+QComboBox::down-arrow { image: url(@chevron@); width: 12px; height: 12px; }
+QComboBox QAbstractItemView {
+    background: @surface@; color: @ink@; border: 1px solid @control@;
+    outline: 0; selection-background-color: @selection@; selection-color: white;
+}
+QCheckBox { padding: 2px 0; spacing: 8px; border: 1px solid transparent; border-radius: 4px; }
+QCheckBox::indicator { width: 15px; height: 15px; border-radius: 4px; border: 1px solid @indicator@; background: @field@; }
+QCheckBox::indicator:checked { background: @accent@; border-color: @accent@; image: url(:/resources/icons/tick.png); }
+QCheckBox::indicator:hover { border-color: @focus@; }
+
+QScrollBar:vertical, QScrollBar:horizontal { background: transparent; border: none; margin: 0; }
+QScrollBar:vertical { width: 9px; }
+QScrollBar:horizontal { height: 9px; }
+QScrollBar::handle { background: @control@; border-radius: 4px; }
+QScrollBar::handle:vertical { min-height: 24px; }
+QScrollBar::handle:horizontal { min-width: 24px; }
+QScrollBar::handle:hover { background: @indicator@; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; border: none; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+QToolTip { color: @ink@; background: @surface@; border: 1px solid @control@; padding: 4px; }
+
+QProgressBar#progressBar { min-height: 7px; max-height: 7px; border: none; border-radius: 3px; background: @track@; }
+QProgressBar#progressBar::chunk { border-radius: 3px; background: @progress@; }

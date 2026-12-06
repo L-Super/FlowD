@@ -1,43 +1,35 @@
-//
-// Created by LMR on 24-9-6.
-//
-
 #include "AppConfig.h"
 #include "Logger.hpp"
-#include "Path.h"
+#include "AppPaths.h"
 
-#include <filesystem>
+#include <QFile>
+#include <QSaveFile>
 
-AppConfig::AppConfig()
-{
-    filepath = utils::Path::instance().configFilePath().toStdString();
-    load();
-}
+AppConfig::AppConfig() : filepath(utils::AppPaths::instance().settingsFilePath()) { load(); }
 
-AppConfig::~AppConfig()
-{
-    save();
-}
+AppConfig::~AppConfig() = default;
 
 void AppConfig::load()
 {
-    if (!std::filesystem::exists(filepath)) {
-        std::ofstream ofs(filepath);
+    QFile file(filepath);
+    if (!file.exists())
+        return;
+    if (!file.open(QIODevice::ReadOnly)) {
+        spdlog::warn("Could not open application settings");
+        return;
     }
-    try {
-        std::ifstream f(filepath);
-        data_ = json::parse(f);
-    }
-    catch (const std::exception& e) {
-        spdlog::error("Failed to parse json file. Reason: {}", e.what());
-    }
+    const auto bytes = file.readAll();
+    const auto parsed = json::parse(bytes.begin(), bytes.end(), nullptr, false);
+    if (parsed.is_object())
+        data_ = parsed;
+    else if (!bytes.trimmed().isEmpty())
+        spdlog::warn("Could not read application settings as JSON");
 }
 
 void AppConfig::save()
 {
-    std::ofstream file(filepath);
-    if (!file.is_open()) {
-        spdlog::critical("Failed to open file: {}", filepath);
-    }
-    file << std::setw(2) << data_;
+    QSaveFile file(filepath);
+    const auto data = QByteArray::fromStdString(data_.dump(2));
+    if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit())
+        spdlog::error("Could not save application settings");
 }

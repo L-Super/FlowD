@@ -1,28 +1,40 @@
 #pragma once
 
+#include "DownloadTaskRecord.h"
+
+#include <QHash>
 #include <QWidget>
 
-QT_BEGIN_NAMESPACE
-namespace Ui {
-    class DownloadListWidget;
-}
-QT_END_NAMESPACE
-
+namespace Ui { class DownloadListWidget; }
+class QListWidget;
+class QListWidgetItem;
 class DownloadItemWidget;
 
 class DownloadListWidget : public QWidget {
     Q_OBJECT
-
 public:
     explicit DownloadListWidget(QWidget* parent = nullptr);
     ~DownloadListWidget() override;
+    void updateTask(const DownloadTaskRecord& task);
+    void updateProgress(const DownloadTaskRecord& task, double speed);
+    void removeTask(const QString& id);
 
-    void addDownloadingItem(DownloadItemWidget* item);
+signals:
+    void newDownloadRequested();
+    void toggleRequested(const QString& id);
+    void removeRequested(const QString& id, bool deleteFiles);
 
 protected:
-    void removeDownloadingItem(DownloadItemWidget* widget);
-    void removeCompletedItem(DownloadItemWidget* widget);
+    void changeEvent(QEvent* event) override;
 
 private:
+    void refreshEmptyStates();
+
+    struct Row {
+        QListWidget* list;
+        QListWidgetItem* item;
+        DownloadItemWidget* widget;
+    };
     Ui::DownloadListWidget* ui;
+    QHash<QString, Row> rows_;
 };

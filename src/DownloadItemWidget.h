@@ -1,49 +1,35 @@
 #pragma once
 
-#include "logic/DownloadItemInfo.h"
+#include "DownloadTaskRecord.h"
+
 #include <QWidget>
 
-QT_BEGIN_NAMESPACE
-namespace Ui {
-    class DownloadItemWidget;
-}
-QT_END_NAMESPACE
-
-class QListWidgetItem;
+namespace Ui { class DownloadItemWidget; }
 
 class DownloadItemWidget : public QWidget {
     Q_OBJECT
-
 public:
-    explicit DownloadItemWidget(size_t id, QWidget* parent = nullptr);
+    explicit DownloadItemWidget(const DownloadTaskRecord& task, QWidget* parent = nullptr);
     ~DownloadItemWidget() override;
+    void setTask(const DownloadTaskRecord& task, double speed = 0);
 
-    void setDownloadTaskID(size_t id);
-    size_t downloadTaskID() const;
-
-    void setPauseButtonVisible(bool visible);
-
-    void setDownloadItemInfo(const DownloadItemInfo& info);
-    const DownloadItemInfo& downloadItemInfo() const;
+protected:
+    void changeEvent(QEvent* event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 signals:
-    void removeItemSignal();
-    void completeDownloadSignal();
-    void progressUpdateFromTaskSignal(unsigned long total, unsigned long downloaded, unsigned long speed,
-                                      double remainTime);
-    void completeDownloadFromTaskSignal();
-
-protected slots:
-    void onPauseButtonClicked(bool checked);
-    void onDeleteButtonClicked();
-    void onOpenFileButtonClicked();
-    void onMoreInfoButtonClicked();
-    void onProgressUpdate(unsigned long total, unsigned long downloaded, unsigned long speed, double remainTime);
-    void onCompleteDownload();
+    void toggleRequested(const QString& id);
+    void removeRequested(const QString& id, bool deleteFiles);
 
 private:
+    void updateFileName();
+    void refreshTaskDisplay();
+    void updateProgressDisplay(const DownloadTaskRecord& task);
+    void openFile();
+    void confirmRemoval();
+    void showDetails();
     Ui::DownloadItemWidget* ui;
-    size_t taskID;
-    DownloadItemInfo fileInfo;
-    const int progressMaximum;
+    DownloadTaskRecord task_;
+    double speed_ = 0;
+    QString fileName_;
 };

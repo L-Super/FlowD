@@ -19,10 +19,13 @@ public:
     QString saveFilePath();
     unsigned int threadCount();
 
+protected:
+    void changeEvent(QEvent* event) override;
+
 protected slots:
-    void showAdvanceOption(bool minMode);
+    void showAdvanceOption(bool expanded);
 
 private:
     Ui::NewDownloadDialog* ui;
-    QString url;
+
 };

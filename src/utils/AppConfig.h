@@ -4,7 +4,8 @@
 
 #pragma once
 
-#include "nlohmann/json.hpp"
+#include <nlohmann/json.hpp>
+#include <QString>
 #include <optional>
 #include <string>
 
@@ -75,6 +76,6 @@ protected:
     void save();
 
 private:
-    std::string filepath;
-    json data_;
+    QString filepath;
+    json data_ = json::object();
 };

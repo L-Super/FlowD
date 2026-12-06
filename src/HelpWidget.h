@@ -15,6 +15,9 @@ public:
     explicit HelpWidget(QWidget* parent = nullptr);
     ~HelpWidget() override;
 
+protected:
+    void changeEvent(QEvent* event) override;
+
 private:
     Ui::HelpWidget* ui;
 };

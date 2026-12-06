@@ -20,42 +20,41 @@
    <string/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout_2">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
    <item>
     <widget class="QFrame" name="frame">
-     <property name="styleSheet">
-      <string notr="true"/>
-     </property>
-     <property name="frameShape">
-      <enum>QFrame::Shape::StyledPanel</enum>
-     </property>
-     <property name="frameShadow">
-      <enum>QFrame::Shadow::Raised</enum>
-     </property>
      <layout class="QVBoxLayout" name="verticalLayout">
+      <property name="leftMargin"><number>14</number></property>
+      <property name="topMargin"><number>12</number></property>
+      <property name="rightMargin"><number>14</number></property>
+      <property name="bottomMargin"><number>12</number></property>
+      <property name="spacing"><number>9</number></property>
       <item>
        <layout class="QHBoxLayout" name="horizontalLayout_2">
+        <property name="spacing"><number>8</number></property>
         <item>
-         <widget class="QLabel" name="fileNameLabel">
-          <property name="text">
-           <string/>
-          </property>
+         <widget class="QLabel" name="fileBadge">
+          <property name="minimumSize"><size><width>32</width><height>32</height></size></property>
+          <property name="maximumSize"><size><width>32</width><height>32</height></size></property>
+          <property name="alignment"><set>Qt::AlignCenter</set></property>
+          <property name="text"><string notr="true">↓</string></property>
          </widget>
         </item>
         <item>
-         <spacer name="horizontalSpacer">
-          <property name="orientation">
-           <enum>Qt::Orientation::Horizontal</enum>
+         <widget class="QLabel" name="fileNameLabel">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Ignored" vsizetype="Preferred">
+            <horstretch>1</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
           </property>
-          <property name="sizeType">
-           <enum>QSizePolicy::Policy::Fixed</enum>
+          <property name="text">
+          <string/>
           </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>200</width>
-            <height>20</height>
-           </size>
-          </property>
-         </spacer>
+         </widget>
         </item>
         <item>
          <widget class="QPushButton" name="pauseButton">
@@ -63,7 +62,7 @@
            <cursorShape>PointingHandCursor</cursorShape>
           </property>
           <property name="text">
-           <string>Pause</string>
+          <string>Pause</string>
           </property>
           <property name="checkable">
            <bool>true</bool>
@@ -76,7 +75,7 @@
            <cursorShape>PointingHandCursor</cursorShape>
           </property>
           <property name="text">
-           <string>Open</string>
+          <string>Open</string>
           </property>
           <property name="checkable">
            <bool>true</bool>
@@ -89,7 +88,7 @@
            <cursorShape>PointingHandCursor</cursorShape>
           </property>
           <property name="text">
-           <string>Delete</string>
+          <string>Delete</string>
           </property>
          </widget>
         </item>
@@ -99,67 +98,109 @@
            <cursorShape>PointingHandCursor</cursorShape>
           </property>
           <property name="text">
-           <string>More</string>
-          </property>
-          <property name="checkable">
-           <bool>true</bool>
+          <string>More</string>
           </property>
          </widget>
         </item>
        </layout>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_3">
+       <layout class="QHBoxLayout" name="metricsLayout" stretch="1,1,1">
+        <property name="spacing"><number>12</number></property>
         <item>
-         <widget class="QLabel" name="label">
-          <property name="text">
-           <string>File Size:</string>
-          </property>
-         </widget>
+         <layout class="QHBoxLayout" name="sizeMetric" stretch="0,1">
+          <property name="spacing"><number>5</number></property>
+          <item>
+           <widget class="QLabel" name="label">
+            <property name="uiRole" stdset="0"><string notr="true">metric</string></property>
+            <property name="text">
+             <string>File Size:</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="fileSizeLabel">
+            <property name="text">
+             <string>Unknown</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
         </item>
         <item>
-         <widget class="QLabel" name="fileSizeLabel">
-          <property name="text">
-           <string>Unknown</string>
-          </property>
-         </widget>
+         <layout class="QHBoxLayout" name="etaMetric" stretch="0,1">
+          <property name="spacing"><number>5</number></property>
+          <item>
+           <widget class="QLabel" name="label_2">
+            <property name="uiRole" stdset="0"><string notr="true">metric</string></property>
+            <property name="text">
+             <string>Remaining Time:</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="remainTimeLabel">
+            <property name="text">
+             <string>Unknown</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
         </item>
         <item>
-         <widget class="QLabel" name="label_2">
-          <property name="text">
-           <string>Remaining Time:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="remainTimeLabel">
-          <property name="text">
-           <string>Unknown</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="label_3">
-          <property name="text">
-           <string>Speed:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="speedLabel">
-          <property name="text">
-           <string>Unknown</string>
-          </property>
-         </widget>
+         <layout class="QHBoxLayout" name="speedMetric" stretch="0,1">
+          <property name="spacing"><number>5</number></property>
+          <item>
+           <widget class="QLabel" name="label_3">
+            <property name="uiRole" stdset="0"><string notr="true">metric</string></property>
+            <property name="text">
+             <string>Speed:</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="speedLabel">
+            <property name="text">
+             <string>Unknown</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
         </item>
        </layout>
       </item>
       <item>
-       <widget class="QProgressBar" name="progressBar">
-        <property name="value">
-         <number>0</number>
+       <layout class="QHBoxLayout" name="progressLayout" stretch="1,0">
+        <property name="spacing">
+         <number>8</number>
         </property>
-       </widget>
+        <item alignment="Qt::AlignVCenter">
+         <widget class="QProgressBar" name="progressBar">
+          <property name="accessibleName">
+          <string>Download progress</string>
+          </property>
+          <property name="value">
+           <number>0</number>
+          </property>
+          <property name="textVisible">
+           <bool>false</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="progressLabel">
+          <property name="textFormat">
+           <enum>Qt::TextFormat::PlainText</enum>
+          </property>
+          <property name="text">
+          <string notr="true">0%</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignVCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
       </item>
      </layout>
     </widget>

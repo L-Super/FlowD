@@ -2,241 +2,81 @@
 <ui version="4.0">
  <class>SettingsBasicWidget</class>
  <widget class="QWidget" name="SettingsBasicWidget">
-  <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>803</width>
-    <height>638</height>
-   </rect>
-  </property>
-  <property name="windowTitle">
-   <string>Basic Settings</string>
-  </property>
-  <layout class="QGridLayout" name="gridLayout">
-   <item row="1" column="0" colspan="3">
-    <layout class="QHBoxLayout" name="horizontalLayout_2">
-     <item>
-      <widget class="QLabel" name="label_2">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Language:</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QComboBox" name="languageComboBox">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   <item row="0" column="0" colspan="3">
-    <layout class="QHBoxLayout" name="horizontalLayout">
-     <item>
-      <widget class="QLabel" name="label">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Appereance:</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QComboBox" name="styleComboBox">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
-       <property name="autoFillBackground">
-        <bool>false</bool>
-       </property>
-       <property name="editable">
-        <bool>false</bool>
-       </property>
-       <property name="duplicatesEnabled">
-        <bool>false</bool>
-       </property>
-       <property name="frame">
-        <bool>true</bool>
-       </property>
-       <item>
-        <property name="text">
-         <string>System Settings</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Light</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Dark</string>
-        </property>
-       </item>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   <item row="2" column="0">
-    <widget class="QLabel" name="label_3">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
-     <property name="text">
-      <string>Startup:</string>
-     </property>
+  <property name="windowTitle"><string>Basic Settings</string></property>
+  <layout class="QVBoxLayout" name="settingsSections">
+   <property name="spacing"><number>12</number></property>
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QFrame" name="appearanceCard">
+     <property name="uiRole" stdset="0"><string notr="true">surface</string></property>
+     <layout class="QGridLayout" name="appearanceLayout" columnstretch="1,1">
+      <property name="leftMargin"><number>18</number></property>
+      <property name="topMargin"><number>14</number></property>
+      <property name="rightMargin"><number>18</number></property>
+      <property name="bottomMargin"><number>16</number></property>
+      <property name="horizontalSpacing"><number>16</number></property>
+      <property name="verticalSpacing"><number>7</number></property>
+      <item row="0" column="0" colspan="2"><widget class="QLabel" name="appearanceTitle"><property name="uiRole" stdset="0"><string notr="true">sectionTitle</string></property><property name="text"><string>Appearance</string></property></widget></item>
+      <item row="1" column="0"><widget class="QLabel" name="themeLabel"><property name="text"><string>Theme</string></property><property name="buddy"><cstring>styleComboBox</cstring></property></widget></item>
+      <item row="1" column="1"><widget class="QLabel" name="languageLabel"><property name="text"><string>Language</string></property><property name="buddy"><cstring>languageComboBox</cstring></property></widget></item>
+      <item row="2" column="0">
+       <widget class="QComboBox" name="styleComboBox">
+        <item><property name="text"><string>System Settings</string></property></item>
+        <item><property name="text"><string>Light</string></property></item>
+        <item><property name="text"><string>Dark</string></property></item>
+       </widget>
+      </item>
+      <item row="2" column="1"><widget class="QComboBox" name="languageComboBox"/></item>
+     </layout>
     </widget>
    </item>
-   <item row="5" column="1" colspan="2">
-    <layout class="QHBoxLayout" name="horizontalLayout_4">
-     <item>
-      <widget class="QLabel" name="label_6">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Download Splits:</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QSpinBox" name="threadCountSpinBox">
-       <property name="maximum">
-        <number>512</number>
-       </property>
-       <property name="singleStep">
-        <number>4</number>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   <item row="7" column="0" colspan="3">
-    <layout class="QHBoxLayout" name="horizontalLayout_5">
-     <item>
-      <widget class="QLabel" name="label_7">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Automatic upgrade:</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QCheckBox" name="autoUpgradeCheckBox">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Enable</string>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   <item row="4" column="0" colspan="3">
-    <layout class="QHBoxLayout" name="horizontalLayout_3">
-     <item>
-      <widget class="QLabel" name="label_4">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Default Path:</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLineEdit" name="savePathLineEdit">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="selectPathButton">
-       <property name="text">
-        <string>Select(&amp;S)</string>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   <item row="6" column="1" colspan="2">
-    <widget class="QCheckBox" name="notifyOnFinishedCheckBox">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
-     <property name="text">
-      <string>Notify after download completion</string>
-     </property>
+   <item>
+    <widget class="QFrame" name="downloadDefaultsCard">
+     <property name="uiRole" stdset="0"><string notr="true">surface</string></property>
+     <layout class="QVBoxLayout" name="downloadDefaultsLayout">
+      <property name="leftMargin"><number>18</number></property>
+      <property name="topMargin"><number>14</number></property>
+      <property name="rightMargin"><number>18</number></property>
+      <property name="bottomMargin"><number>16</number></property>
+      <property name="spacing"><number>8</number></property>
+      <item><widget class="QLabel" name="downloadDefaultsTitle"><property name="uiRole" stdset="0"><string notr="true">sectionTitle</string></property><property name="text"><string>Download defaults</string></property></widget></item>
+      <item><widget class="QLabel" name="savePathLabel"><property name="text"><string>Default Path:</string></property><property name="buddy"><cstring>savePathLineEdit</cstring></property></widget></item>
+      <item>
+       <layout class="QHBoxLayout" name="pathLayout" stretch="1,0">
+        <item><widget class="QLineEdit" name="savePathLineEdit"/></item>
+        <item><widget class="QPushButton" name="selectPathButton"><property name="text"><string>&amp;Browse…</string></property></widget></item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="splitsLayout" stretch="1,0">
+        <item><widget class="QLabel" name="splitsLabel"><property name="text"><string>Download Splits:</string></property><property name="buddy"><cstring>threadCountSpinBox</cstring></property></widget></item>
+        <item><widget class="QSpinBox" name="threadCountSpinBox"><property name="maximumSize"><size><width>134</width><height>16777215</height></size></property><property name="singleStep"><number>4</number></property></widget></item>
+       </layout>
+      </item>
+      <item><widget class="QCheckBox" name="autoContinueCheckBox"><property name="text"><string>Resume unfinished downloads</string></property></widget></item>
+      <item><widget class="QCheckBox" name="notifyOnFinishedCheckBox"><property name="text"><string>Notify when downloads finish</string></property></widget></item>
+     </layout>
     </widget>
    </item>
-   <item row="3" column="2">
-    <widget class="QCheckBox" name="autoContinueCheckBox">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
-     <property name="text">
-      <string>Automatically resume all unfinished tasks</string>
-     </property>
+   <item>
+    <widget class="QFrame" name="applicationCard">
+     <property name="uiRole" stdset="0"><string notr="true">surface</string></property>
+     <layout class="QVBoxLayout" name="applicationLayout">
+      <property name="leftMargin"><number>18</number></property>
+      <property name="topMargin"><number>14</number></property>
+      <property name="rightMargin"><number>18</number></property>
+      <property name="bottomMargin"><number>16</number></property>
+      <property name="spacing"><number>8</number></property>
+      <item><widget class="QLabel" name="applicationTitle"><property name="uiRole" stdset="0"><string notr="true">sectionTitle</string></property><property name="text"><string>Application</string></property></widget></item>
+      <item><widget class="QCheckBox" name="autoStartupCheckBox"><property name="text"><string>Open at login</string></property></widget></item>
+      <item><widget class="QCheckBox" name="autoUpgradeCheckBox"><property name="text"><string>Automatic upgrade</string></property></widget></item>
+     </layout>
     </widget>
    </item>
-   <item row="5" column="0">
-    <widget class="QLabel" name="label_5">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
-     <property name="text">
-      <string>Task Management:</string>
-     </property>
-    </widget>
-   </item>
-   <item row="2" column="2">
-    <widget class="QCheckBox" name="autoStartupCheckBox">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
-     <property name="text">
-      <string>Open at login</string>
-     </property>
-    </widget>
-   </item>
+   <item><spacer name="settingsStretch"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
   </layout>
  </widget>
  <resources/>

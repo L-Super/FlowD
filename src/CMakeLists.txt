@@ -5,180 +5,139 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS
-        Core
-        Gui
-        Widgets
-        Sql
-)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS
-        Core
-        Gui
-        Widgets
-        Sql
-)
-
-get_target_property(QMakeExecutable Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
-get_filename_component(QtBinDir "${QMakeExecutable}" DIRECTORY)
-find_program(QT_DEPLOY_EXECUTABLE windeployqt macdeployqt HINTS "${QtBinDir}")
-
-message(STATUS "Qt deployment tool: ${QT_DEPLOY_EXECUTABLE}")
-
-qt_add_resources(QRC_FILES resources.qrc)
-
-set(SRC_FILES MainWindow.cpp MainWindow.h MainWindow.ui
-    DownloadListWidget.cpp DownloadListWidget.h DownloadListWidget.ui
-    DownloadItemWidget.cpp DownloadItemWidget.h DownloadItemWidget.ui
-    HelpWidget.cpp HelpWidget.h HelpWidget.ui
-    SettingsWidget.cpp SettingsWidget.h SettingsWidget.ui
-    SettingsBasicWidget.cpp SettingsBasicWidget.h SettingsBasicWidget.ui
-    SettingsAdvancedWidget.cpp SettingsAdvancedWidget.h SettingsAdvancedWidget.ui
-    NewDownloadDialog.cpp NewDownloadDialog.h NewDownloadDialog.ui
-    FileInformationWidget.h FileInformationWidget.cpp FileInformationWidget.ui
-)
-
-set(APP_DESCRIPTION "An Efficient Multi-threaded Download Manager")
-set(APP_COPYRIGHT "Copyright 2024-2077 The FlowD Ltd.")
-set(QAPPLICATION_CLASS QApplication CACHE STRING "Inheritance class for SingleApplication")
-
-if (WIN32)
-    if (MSVC)
-        # Set MSVC to use utf-8 encode for building
-        add_compile_options(/utf-8)
-    endif ()
-
-    # set Windows rc info
-    set(PRODUCT_ICON "logo.ico")
-    set(FILE_VERSION ${PROJECT_VERSION_MAJOR},${PROJECT_VERSION_MINOR},${PROJECT_VERSION_PATCH},${PROJECT_VERSION_TWEAK}) # 文件版本
-    set(FILE_VERSION_STR "${PROJECT_VERSION}")
-    set(PRODUCT_VERSION ${PROJECT_VERSION_MAJOR},${PROJECT_VERSION_MINOR},${PROJECT_VERSION_PATCH},${PROJECT_VERSION_TWEAK}) # 产品版本
-    set(PRODUCT_VERSION_STR "${PROJECT_VERSION}")
-    set(COMPANY_NAME ${PROJECT_NAME})
-    set(FILE_DESCRIPTION ${PROJECT_NAME}) # 文件说明
-    set(LEGAL_COPYRIGHT ${APP_COPYRIGHT})
-    set(PRODUCT_NAME ${PROJECT_NAME})
-
-    set(WIN_RES_PATH ${CMAKE_CURRENT_SOURCE_DIR}/resources/win)
-    configure_file(${WIN_RES_PATH}/app.rc.in ${WIN_RES_PATH}/app.rc @ONLY)
-
-    # add manifest to enable UTF-8 and long paths
-    # https://learn.microsoft.com/zh-cn/windows/apps/design/globalizing/use-utf8-code-page
-    # https://learn.microsoft.com/zh-cn/windows/win32/fileio/maximum-file-path-limitation?tabs=registry
-    configure_file(${WIN_RES_PATH}/app.manifest.xml.in ${WIN_RES_PATH}/${PROJECT_NAME}.manifest @ONLY)
-
-    set(QRC_FILES ${QRC_FILES} ${WIN_RES_PATH}/app.rc ${WIN_RES_PATH}/${PROJECT_NAME}.manifest)
-
-elseif (APPLE)
-    set(MAC_RES_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/mac")
-    # It needs to be added to add_executable to display the bundle icon on macOS
-    set(QRC_FILES ${QRC_FILES} ${MAC_RES_PATH}/logo.icns)
+find_package(Qt6 REQUIRED GLOBAL COMPONENTS Core Network)
+if (BUILD_GUI)
+    find_package(Qt6 REQUIRED GLOBAL COMPONENTS Gui Widgets Sql Svg LinguistTools)
 endif ()
+find_package(Threads REQUIRED)
 
-find_package(Qt${QT_VERSION_MAJOR} COMPONENTS LinguistTools)
-set(TS_FILES ${CMAKE_CURRENT_SOURCE_DIR}/resources/i18N/FlowD_zh-CN.ts
-        ${CMAKE_CURRENT_SOURCE_DIR}/resources/i18N/FlowD_en-US.ts
-)
-set_source_files_properties(${TS_FILES} PROPERTIES OUTPUT_LOCATION "${CMAKE_CURRENT_LIST_DIR}/resources/i18N")
-
-if (QT_VERSION_MAJOR EQUAL 6)
-    qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${TS_FILES})
-    qt_add_translation(QM_FILES ${TS_FILES})
-else ()
-    qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${TS_FILES}
-            #        OPTIONS -no-obsolete -locations none
-    )
-    qt5_add_translation(QM_FILES ${TS_FILES})
-endif ()
-
-add_executable(${PROJECT_NAME}
-        main.cpp
-        ${QM_FILES}
-        ${QRC_FILES}
-        ${SRC_FILES}
-)
-add_subdirectory(logic)
-add_subdirectory(utils)
-
-if (MINGW)
-    target_compile_options(${PROJECT_NAME} PRIVATE "-Wa,-mbig-obj")
-endif ()
-
-if (WIN32)
-    if (CMAKE_BUILD_TYPE STREQUAL "Release")
-        # Remove the terminal display
-        set_target_properties(${PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE TRUE)
-    endif ()
-elseif (APPLE)
-    # It needs after add_executable
-    set_target_properties(${PROJECT_NAME} PROPERTIES MACOSX_BUNDLE TRUE)
-
-    # Add icon to Mac bundle Resources dir
-    set_source_files_properties(${MAC_RES_PATH}/logo.icns PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
-
-    set_target_properties(${PROJECT_NAME} PROPERTIES
-            MACOSX_BUNDLE_BUNDLE_NAME "${PROJECT_NAME}"
-            MACOSX_BUNDLE_ICON_FILE "logo.icns"
-            MACOSX_BUNDLE_GUI_IDENTIFIER "com.flowd.flowd"
-            MACOSX_BUNDLE_INFO_STRING ${APP_DESCRIPTION}
-            MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}"
-            MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}"
-            MACOSX_BUNDLE_COPYRIGHT ${APP_COPYRIGHT}
-            MACOSX_BUNDLE_INFO_PLIST ${MAC_RES_PATH}/Info.plist.in)
-endif ()
-
+CPMAddPackage(NAME mio
+        GITHUB_REPOSITORY vimpunk/mio
+        GIT_TAG 8b6b7d878c89e81614d05edca7936de41ccdd2da)
 
 CPMAddPackage(
         NAME spdlog
-        GITHUB_REPOSITORY gabime/spdlog
-        VERSION 1.15.2)
+        VERSION 1.17.0
+        # Use the tagged source archive instead of cloning the full Git history.
+        URL https://github.com/gabime/spdlog/archive/refs/tags/v1.17.0.tar.gz
+)
 
 CPMAddPackage(
         NAME json
         VERSION 3.12.0
         # The git repo is incredibly large, so we download the archived include directory
         URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+        OPTIONS "JSON_BuildTests OFF"
 )
 
-CPMAddPackage(
-        NAME SingleApplication
-        VERSION 3.5.2
-        URL https://github.com/itay-grudev/SingleApplication/archive/refs/tags/v3.5.2.tar.gz
-)
+if (BUILD_GUI)
+    set(QAPPLICATION_CLASS QApplication)
+    CPMAddPackage(
+            NAME SingleApplication
+            VERSION 3.5.6
+            URL https://github.com/itay-grudev/SingleApplication/archive/refs/tags/v3.5.6.tar.gz
+    )
+endif ()
 
-CPMAddPackage("gh:libcpr/cpr#96cd60913124f2a9a17f9d814f3db11d62ef3ae0")
-CPMAddPackage("gh:vimpunk/mio#8b6b7d878c89e81614d05edca7936de41ccdd2da")
-CPMAddPackage("gh:Neargye/magic_enum@0.9.7")
+qt_standard_project_setup()
+add_subdirectory(core)
+add_subdirectory(utils)
 
+add_executable(flowd-cli cli/main.cpp)
+target_link_libraries(flowd-cli PRIVATE flowd_core)
+target_compile_definitions(flowd-cli PRIVATE FLOWD_VERSION="${PROJECT_VERSION}")
+install(TARGETS flowd-cli RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 
-set(MIO_INCLUDE_DIR ${mio_SOURCE_DIR}/single_include)
-include_directories(${MIO_INCLUDE_DIR})
+if (WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # Set the plugin path at install time, before either Qt deploy script runs.
+    install(CODE "set(QT_DEPLOY_PLUGINS_DIR \"${CMAKE_INSTALL_BINDIR}/plugins\")")
+endif ()
 
-target_link_libraries(${PROJECT_NAME} PRIVATE
-        Qt${QT_VERSION_MAJOR}::Core
-        Qt${QT_VERSION_MAJOR}::Gui
-        Qt${QT_VERSION_MAJOR}::Widgets
-        Qt${QT_VERSION_MAJOR}::Sql
-        spdlog::spdlog_header_only
-        nlohmann_json::nlohmann_json
-        cpr::cpr
-        SingleApplication::SingleApplication
-        magic_enum::magic_enum
-        Utils
-)
+# Qt's deployment API on macOS only handles app bundles, not the standalone CLI.
+if (NOT APPLE)
+    qt_generate_deploy_app_script(
+            TARGET flowd-cli
+            OUTPUT_SCRIPT flowd_cli_deploy_script
+            NO_TRANSLATIONS
+            NO_UNSUPPORTED_PLATFORM_ERROR
+    )
+    install(SCRIPT "${flowd_cli_deploy_script}")
+endif ()
 
+if (BUILD_GUI)
+    set(SRC_FILES
+            MainWindow.cpp MainWindow.h MainWindow.ui
+            GuiLanguage.cpp GuiLanguage.h
+            GuiTheme.cpp GuiTheme.h
+            DownloadListWidget.cpp DownloadListWidget.h DownloadListWidget.ui
+            DownloadItemWidget.cpp DownloadItemWidget.h DownloadItemWidget.ui
+            HelpWidget.cpp HelpWidget.h HelpWidget.ui
+            SettingsWidget.cpp SettingsWidget.h SettingsWidget.ui
+            SettingsBasicWidget.cpp SettingsBasicWidget.h SettingsBasicWidget.ui
+            SettingsAdvancedWidget.cpp SettingsAdvancedWidget.h SettingsAdvancedWidget.ui
+            NewDownloadDialog.cpp NewDownloadDialog.h NewDownloadDialog.ui
+            FileInformationWidget.cpp FileInformationWidget.h FileInformationWidget.ui
+            DownloadTaskController.cpp DownloadTaskController.h
+            DownloadHistoryStore.cpp DownloadHistoryStore.h
+            DownloadTaskRecord.h
+            resources.qrc
+    )
+
+    add_library(flowd_widgets STATIC ${SRC_FILES})
+    target_include_directories(flowd_widgets PUBLIC "${CMAKE_CURRENT_BINARY_DIR}")
+    target_link_libraries(flowd_widgets
+            PUBLIC
+                flowd_core
+                Qt6::Widgets
+                Qt6::Sql
+                Utils
+            PRIVATE
+                Qt6::Svg
+                Threads::Threads
+    )
+
+    # English is the source language. Bundle Chinese app and standard Qt dialog text.
+    qt_add_translations(flowd_widgets
+            SOURCE_TARGETS flowd_widgets
+            TS_FILES resources/i18N/FlowD_zh-CN.ts
+            MERGE_QT_TRANSLATIONS
+            QT_TRANSLATION_CATALOGS qtbase
+            LUPDATE_OPTIONS -no-obsolete -locations none
+            LRELEASE_OPTIONS -nounfinished
+    )
+
+    add_executable(FlowD MACOSX_BUNDLE main.cpp)
+    target_link_libraries(FlowD PRIVATE flowd_widgets SingleApplication::SingleApplication)
+    add_subdirectory(resources)
+
+    install(TARGETS FlowD RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" BUNDLE DESTINATION .)
+
+    qt_generate_deploy_app_script(
+            TARGET FlowD
+            OUTPUT_SCRIPT flowd_gui_deploy_script
+            NO_TRANSLATIONS
+            NO_UNSUPPORTED_PLATFORM_ERROR
+    )
+    install(SCRIPT "${flowd_gui_deploy_script}")
+endif ()
+
+get_target_property(QMakeExecutable Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
+get_filename_component(QtBinDir "${QMakeExecutable}" DIRECTORY)
+find_program(QT_DEPLOY_EXECUTABLE windeployqt macdeployqt HINTS "${QtBinDir}")
+
+message(STATUS "Qt deployment tool: ${QT_DEPLOY_EXECUTABLE}")
 if (WIN32)
-    add_custom_command(TARGET ${PROJECT_NAME}
+    add_custom_command(TARGET FlowD
             POST_BUILD
             # Deploy the Qt Application
             COMMAND ${QT_DEPLOY_EXECUTABLE}
-            --no-translations
-            "$<TARGET_FILE:${PROJECT_NAME}>"
+            "$<TARGET_FILE:FlowD>"
     )
 elseif (APPLE)
-    add_custom_command(TARGET ${PROJECT_NAME}
+    add_custom_command(TARGET FlowD
             POST_BUILD
             COMMAND ${QT_DEPLOY_EXECUTABLE}
-            "$<TARGET_BUNDLE_DIR:${PROJECT_NAME}>"
+            "$<TARGET_BUNDLE_DIR:FlowD>"
             # -dmg
     )
 endif ()

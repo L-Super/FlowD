@@ -15,6 +15,9 @@ public:
     explicit SettingsAdvancedWidget(QWidget* parent = nullptr);
     ~SettingsAdvancedWidget() override;
 
+protected:
+    void changeEvent(QEvent* event) override;
+
 private:
     Ui::SettingsAdvancedWidget* ui;
 };

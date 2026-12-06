@@ -4,83 +4,136 @@
 <context>
     <name>DownloadItemWidget</name>
     <message>
-        <location filename="../../DownloadItemWidget.ui" line="66"/>
-        <location filename="../../DownloadItemWidget.cpp" line="142"/>
+        <location filename="../../DownloadItemWidget.ui" line="65"/>
+        <location filename="../../DownloadItemWidget.cpp" line="60"/>
         <source>Pause</source>
         <translation>暂停</translation>
     </message>
     <message>
-        <location filename="../../DownloadItemWidget.ui" line="92"/>
+        <location filename="../../DownloadItemWidget.ui" line="91"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../../DownloadItemWidget.ui" line="79"/>
+        <location filename="../../DownloadItemWidget.ui" line="78"/>
         <source>Open</source>
         <translation>打开</translation>
     </message>
     <message>
-        <location filename="../../DownloadItemWidget.ui" line="102"/>
+        <location filename="../../DownloadItemWidget.ui" line="101"/>
         <source>More</source>
         <translation>更多</translation>
     </message>
     <message>
-        <location filename="../../DownloadItemWidget.ui" line="116"/>
+        <location filename="../../DownloadItemWidget.ui" line="117"/>
         <source>File Size:</source>
-        <translation type="unfinished">文件大小:</translation>
+        <translation>文件大小：</translation>
     </message>
     <message>
-        <location filename="../../DownloadItemWidget.ui" line="123"/>
-        <location filename="../../DownloadItemWidget.ui" line="137"/>
-        <location filename="../../DownloadItemWidget.ui" line="151"/>
-        <source>Unknown</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../DownloadItemWidget.ui" line="130"/>
-        <source>Remaining Time:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
+        <location filename="../../DownloadItemWidget.ui" line="124"/>
         <location filename="../../DownloadItemWidget.ui" line="144"/>
+        <location filename="../../DownloadItemWidget.ui" line="164"/>
+        <location filename="../../DownloadItemWidget.cpp" line="65"/>
+        <source>Unknown</source>
+        <translation>未知</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.ui" line="137"/>
+        <source>Remaining Time:</source>
+        <translation>剩余时间：</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.ui" line="157"/>
         <source>Speed:</source>
-        <translation type="unfinished"></translation>
+        <translation>速度：</translation>
     </message>
     <message>
-        <source>File Size</source>
-        <translation type="vanished">文件大小</translation>
+        <location filename="../../DownloadItemWidget.ui" line="180"/>
+        <source>Download progress</source>
+        <translation>下载进度</translation>
     </message>
     <message>
-        <source>Remaining time</source>
-        <translation type="vanished">剩余时间</translation>
+        <location filename="../../DownloadItemWidget.cpp" line="24"/>
+        <location filename="../../DownloadItemWidget.cpp" line="178"/>
+        <source>Remove this download from the list</source>
+        <translation>从列表中移除此下载</translation>
     </message>
     <message>
-        <source>Speed</source>
-        <translation type="vanished">下载速度</translation>
+        <location filename="../../DownloadItemWidget.cpp" line="60"/>
+        <location filename="../../DownloadItemWidget.cpp" line="96"/>
+        <source>Pausing…</source>
+        <translation>正在暂停…</translation>
     </message>
     <message>
-        <source>File Size: %1 %2</source>
-        <translation type="vanished">文件大小:%1 %2</translation>
-    </message>
-    <message>
-        <source>Speed: %1 %2/s</source>
-        <translation type="vanished">下载速度: %1 %2/s</translation>
-    </message>
-    <message>
-        <location filename="../../DownloadItemWidget.cpp" line="137"/>
+        <location filename="../../DownloadItemWidget.cpp" line="61"/>
         <source>Continue</source>
-        <translation></translation>
+        <translation>继续</translation>
     </message>
     <message>
-        <location filename="../../DownloadItemWidget.cpp" line="165"/>
+        <location filename="../../DownloadItemWidget.cpp" line="61"/>
+        <source>Retry</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.cpp" line="66"/>
+        <location filename="../../DownloadItemWidget.cpp" line="67"/>
+        <source>—</source>
+        <translation>—</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.cpp" line="71"/>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.cpp" line="92"/>
+        <source>Downloading…</source>
+        <translation>正在下载…</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.cpp" line="100"/>
+        <source>Paused</source>
+        <translation>已暂停</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.cpp" line="104"/>
+        <source>Failed</source>
+        <translation>失败</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.cpp" line="119"/>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.cpp" line="142"/>
         <source>Error</source>
         <translation>错误</translation>
     </message>
     <message>
-        <location filename="../../DownloadItemWidget.cpp" line="166"/>
-        <source>Failed in opening %1 !
-Please check whether the file exists and the application can access the file.</source>
-        <translation>无法打开文件 %1 ！\n请检查该文件是否存在并且该软件有权限访问。</translation>
+        <location filename="../../DownloadItemWidget.cpp" line="142"/>
+        <source>Could not open the downloaded file or folder.</source>
+        <translation>无法打开下载的文件或文件夹。</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.cpp" line="147"/>
+        <source>Remove download</source>
+        <translation>移除下载</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.cpp" line="148"/>
+        <source>Remove this download from the list?</source>
+        <translation>要从列表中移除此下载吗？</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.cpp" line="154"/>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadItemWidget.cpp" line="158"/>
+        <source>Also permanently delete the downloaded files</source>
+        <translation>同时永久删除已下载的文件</translation>
     </message>
 </context>
 <context>
@@ -91,129 +144,177 @@ Please check whether the file exists and the application can access the file.</s
         <translation>下载列表</translation>
     </message>
     <message>
-        <location filename="../../DownloadListWidget.ui" line="33"/>
+        <location filename="../../DownloadListWidget.ui" line="37"/>
         <source>Downloading</source>
         <translation>下载中</translation>
     </message>
     <message>
-        <location filename="../../DownloadListWidget.ui" line="55"/>
-        <source>Completed</source>
-        <translation type="unfinished"></translation>
+        <location filename="../../DownloadListWidget.ui" line="76"/>
+        <source>No active downloads</source>
+        <translation>暂无下载任务</translation>
     </message>
     <message>
-        <source>Stoppped</source>
-        <translation type="vanished">已停止</translation>
+        <location filename="../../DownloadListWidget.ui" line="77"/>
+        <source>Add a link to start downloading.</source>
+        <translation>添加下载链接即可开始。</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadListWidget.ui" line="78"/>
+        <source>New Download</source>
+        <translation>新建下载</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadListWidget.ui" line="88"/>
+        <source>Completed</source>
+        <translation>已完成</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadListWidget.ui" line="127"/>
+        <source>No completed downloads</source>
+        <translation>暂无已完成的下载</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadListWidget.ui" line="128"/>
+        <source>Finished downloads will appear here.</source>
+        <translation>下载完成后，文件会显示在这里。</translation>
+    </message>
+</context>
+<context>
+    <name>DownloadTaskController</name>
+    <message>
+        <location filename="../../DownloadTaskController.cpp" line="92"/>
+        <source>The destination already exists. It will not be overwritten.</source>
+        <translation>目标已存在，不会被覆盖。</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadTaskController.cpp" line="96"/>
+        <source>A task already uses this destination. Resume it or remove it from the list first.</source>
+        <translation>已有任务使用此目标。请继续该任务，或先将其从列表中移除。</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadTaskController.cpp" line="106"/>
+        <source>Could not save download history: %1</source>
+        <translation>无法保存下载历史：%1</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadTaskController.cpp" line="150"/>
+        <source>Not a regular local file: %1</source>
+        <translation>不是普通的本地文件：%1</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadTaskController.cpp" line="164"/>
+        <source>Another download also references this file: %1</source>
+        <translation>另一个下载任务也在使用此文件：%1</translation>
+    </message>
+    <message>
+        <location filename="../../DownloadTaskController.cpp" line="173"/>
+        <source>Could not delete %1: %2</source>
+        <translation>无法删除 %1：%2</translation>
     </message>
 </context>
 <context>
     <name>FileInformationWidget</name>
     <message>
         <location filename="../../FileInformationWidget.ui" line="14"/>
-        <source>Form</source>
-        <translation>下载信息</translation>
-    </message>
-    <message>
-        <location filename="../../FileInformationWidget.ui" line="37"/>
+        <location filename="../../FileInformationWidget.ui" line="22"/>
         <source>Task Details</source>
         <translation>任务详情</translation>
     </message>
     <message>
-        <location filename="../../FileInformationWidget.ui" line="63"/>
+        <location filename="../../FileInformationWidget.ui" line="33"/>
         <source>Task Name:</source>
         <translation>任务名称:</translation>
     </message>
     <message>
-        <location filename="../../FileInformationWidget.ui" line="89"/>
+        <location filename="../../FileInformationWidget.ui" line="50"/>
         <source>Save to:</source>
         <translation>保存至:</translation>
     </message>
     <message>
-        <location filename="../../FileInformationWidget.ui" line="108"/>
+        <location filename="../../FileInformationWidget.ui" line="122"/>
         <source>Open Folder(&amp;F)</source>
         <translation>打开文件夹(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../../FileInformationWidget.ui" line="134"/>
+        <location filename="../../FileInformationWidget.ui" line="165"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../../FileInformationWidget.ui" line="67"/>
         <source>File Size:</source>
         <translation>文件大小:</translation>
     </message>
     <message>
-        <location filename="../../FileInformationWidget.ui" line="158"/>
+        <location filename="../../FileInformationWidget.ui" line="84"/>
         <source>Status:</source>
         <translation>状态:</translation>
     </message>
     <message>
-        <location filename="../../FileInformationWidget.ui" line="182"/>
+        <location filename="../../FileInformationWidget.ui" line="101"/>
         <source>URL:</source>
         <translation>链接:</translation>
     </message>
     <message>
-        <location filename="../../FileInformationWidget.ui" line="218"/>
-        <source>Restart(&amp;R)</source>
-        <translation>重新下载(&amp;R)</translation>
-    </message>
-    <message>
-        <location filename="../../FileInformationWidget.ui" line="237"/>
+        <location filename="../../FileInformationWidget.ui" line="132"/>
         <source>Open(&amp;O)</source>
         <translation>打开(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../../FileInformationWidget.ui" line="256"/>
-        <source>Delete(&amp;D)</source>
-        <translation>删除(&amp;D)</translation>
-    </message>
-    <message>
-        <location filename="../../FileInformationWidget.ui" line="275"/>
+        <location filename="../../FileInformationWidget.ui" line="142"/>
         <source>Copy Link(&amp;C)</source>
         <translation>复制链接(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../../FileInformationWidget.cpp" line="32"/>
-        <source>Save to: %1</source>
-        <translation>保存至: %1</translation>
-    </message>
-    <message>
-        <location filename="../../FileInformationWidget.cpp" line="33"/>
-        <source>Task Name: %1</source>
-        <translation>任务名称: %1</translation>
-    </message>
-    <message>
-        <location filename="../../FileInformationWidget.cpp" line="34"/>
-        <source>URL: %1</source>
-        <translation>链接: %1</translation>
-    </message>
-    <message>
-        <location filename="../../FileInformationWidget.cpp" line="35"/>
-        <source>File Size: %1</source>
-        <translation>文件大小: %1</translation>
-    </message>
-    <message>
+        <location filename="../../FileInformationWidget.cpp" line="38"/>
         <location filename="../../FileInformationWidget.cpp" line="42"/>
-        <location filename="../../FileInformationWidget.cpp" line="54"/>
         <source>Error</source>
         <translation>错误</translation>
     </message>
     <message>
-        <location filename="../../FileInformationWidget.cpp" line="43"/>
-        <source>Failed in opening %1 !
-Please check whether the folder exists and the application can access the folder.</source>
-        <translation>无法打开文件夹 %1 ！\n请检查该文件夹是否存在并且该软件有权限访问。</translation>
+        <location filename="../../FileInformationWidget.cpp" line="38"/>
+        <source>Could not open the download folder.</source>
+        <translation>无法打开下载文件夹。</translation>
+    </message>
+    <message>
+        <location filename="../../FileInformationWidget.cpp" line="42"/>
+        <source>Could not open the downloaded file or folder.</source>
+        <translation>无法打开下载的文件或文件夹。</translation>
     </message>
     <message>
         <location filename="../../FileInformationWidget.cpp" line="55"/>
-        <source>Failed in opening %1 !
-Please check whether the file exists and the application can access the file.</source>
-        <translation>无法打开文件 %1 ！\n请检查该文件是否存在并且该软件有权限访问。</translation>
+        <source>Downloading</source>
+        <translation>下载中</translation>
     </message>
     <message>
-        <location filename="../../FileInformationWidget.cpp" line="67"/>
-        <source>Information</source>
-        <translation>提示</translation>
+        <location filename="../../FileInformationWidget.cpp" line="56"/>
+        <source>Pausing…</source>
+        <translation>正在暂停…</translation>
     </message>
     <message>
-        <location filename="../../FileInformationWidget.cpp" line="67"/>
-        <source>Url %1 copied!</source>
-        <translation>链接 %1 已复制！</translation>
+        <location filename="../../FileInformationWidget.cpp" line="57"/>
+        <source>Paused</source>
+        <translation>已暂停</translation>
+    </message>
+    <message>
+        <location filename="../../FileInformationWidget.cpp" line="58"/>
+        <source>Failed</source>
+        <translation>失败</translation>
+    </message>
+    <message>
+        <location filename="../../FileInformationWidget.cpp" line="58"/>
+        <source>Failed: %1</source>
+        <translation>失败：%1</translation>
+    </message>
+    <message>
+        <location filename="../../FileInformationWidget.cpp" line="59"/>
+        <source>Completed</source>
+        <translation>已完成</translation>
+    </message>
+    <message>
+        <location filename="../../FileInformationWidget.cpp" line="62"/>
+        <source>Unknown</source>
+        <translation>未知</translation>
     </message>
 </context>
 <context>
@@ -223,33 +324,85 @@ Please check whether the file exists and the application can access the file.</s
         <source>Help</source>
         <translation>帮助</translation>
     </message>
+    <message>
+        <location filename="../../HelpWidget.ui" line="31"/>
+        <source>Download diagnostics are recorded in flowd.log.</source>
+        <translation>下载诊断信息记录在 flowd.log 中。</translation>
+    </message>
+    <message>
+        <location filename="../../HelpWidget.ui" line="32"/>
+        <source>Open Log Folder</source>
+        <translation>打开日志文件夹</translation>
+    </message>
+    <message>
+        <location filename="../../HelpWidget.ui" line="30"/>
+        <location filename="../../HelpWidget.cpp" line="15"/>
+        <source>Download Logs</source>
+        <translation>下载日志</translation>
+    </message>
+    <message>
+        <location filename="../../HelpWidget.cpp" line="15"/>
+        <source>Could not open the log folder.</source>
+        <translation>无法打开日志文件夹。</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../../MainWindow.ui" line="20"/>
-        <source>MainWindow</source>
-        <translation>主窗口</translation>
+        <location filename="../../MainWindow.ui" line="51"/>
+        <location filename="../../MainWindow.cpp" line="153"/>
+        <source>New download</source>
+        <translation>新建下载</translation>
+    </message>
+    <message>
+        <location filename="../../MainWindow.ui" line="77"/>
+        <source>Settings</source>
+        <translation>设置</translation>
     </message>
     <message>
         <location filename="../../MainWindow.ui" line="84"/>
-        <source>     New Download</source>
-        <translation>     新建下载</translation>
+        <source>Help</source>
+        <translation>帮助</translation>
     </message>
     <message>
-        <location filename="../../MainWindow.ui" line="117"/>
-        <source>     Download List</source>
-        <translation>     下载列表</translation>
+        <location filename="../../MainWindow.cpp" line="70"/>
+        <source>Download history</source>
+        <translation>下载历史</translation>
     </message>
     <message>
-        <location filename="../../MainWindow.ui" line="163"/>
-        <source>       Settings</source>
-        <translation>       设置</translation>
+        <location filename="../../MainWindow.cpp" line="70"/>
+        <source>Could not update download history: %1</source>
+        <translation>无法更新下载历史：%1</translation>
     </message>
     <message>
-        <location filename="../../MainWindow.ui" line="196"/>
-        <source>       Help</source>
-        <translation>       帮助</translation>
+        <location filename="../../MainWindow.cpp" line="73"/>
+        <source>Remove download</source>
+        <translation>移除下载</translation>
+    </message>
+    <message>
+        <location filename="../../MainWindow.cpp" line="77"/>
+        <source>The download was not removed from the list.</source>
+        <translation>该下载未从列表中移除。</translation>
+    </message>
+    <message>
+        <location filename="../../MainWindow.cpp" line="105"/>
+        <source>Expand sidebar</source>
+        <translation>展开侧边栏</translation>
+    </message>
+    <message>
+        <location filename="../../MainWindow.cpp" line="105"/>
+        <source>Collapse sidebar</source>
+        <translation>收起侧边栏</translation>
+    </message>
+    <message>
+        <location filename="../../MainWindow.cpp" line="115"/>
+        <source>Find diagnostic information for your downloads.</source>
+        <translation>查看下载日志，排查下载问题。</translation>
+    </message>
+    <message>
+        <location filename="../../MainWindow.ui" line="64"/>
+        <source>Downloads</source>
+        <translation>下载</translation>
     </message>
 </context>
 <context>
@@ -260,95 +413,74 @@ Please check whether the file exists and the application can access the file.</s
         <translation>新建下载任务</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="33"/>
+        <location filename="../../NewDownloadDialog.ui" line="22"/>
+        <source>New Download</source>
+        <translation>新建下载</translation>
+    </message>
+    <message>
+        <location filename="../../NewDownloadDialog.ui" line="34"/>
         <source>URL:</source>
         <translation>链接:</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="79"/>
+        <location filename="../../NewDownloadDialog.ui" line="70"/>
         <source>Rename:</source>
         <translation>重命名：</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="94"/>
+        <location filename="../../NewDownloadDialog.ui" line="80"/>
         <source>Splits:</source>
         <translation>分片数:</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="120"/>
+        <location filename="../../NewDownloadDialog.ui" line="101"/>
         <source>Save Path:</source>
         <translation>保存路径:</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="130"/>
+        <location filename="../../NewDownloadDialog.ui" line="111"/>
         <source>Select...(&amp;S)</source>
         <translation>选择...(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="167"/>
+        <location filename="../../NewDownloadDialog.ui" line="130"/>
         <source>User-Agent：</source>
         <translation>User-Agent：</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="210"/>
+        <location filename="../../NewDownloadDialog.ui" line="168"/>
         <source>Authentication：</source>
-        <translation>Authentication：</translation>
+        <translation>身份验证：</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="253"/>
+        <location filename="../../NewDownloadDialog.ui" line="206"/>
         <source>Referer：</source>
         <translation>Referer：</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="296"/>
+        <location filename="../../NewDownloadDialog.ui" line="244"/>
         <source>Cookie：</source>
         <translation>Cookie：</translation>
     </message>
     <message>
-        <source>Jump to Download Page</source>
-        <translation type="vanished">跳转至下载页面</translation>
-    </message>
-    <message>
-        <location filename="../../NewDownloadDialog.ui" line="340"/>
+        <location filename="../../NewDownloadDialog.ui" line="283"/>
         <source>Advanced Options</source>
         <translation>高级设置</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="360"/>
+        <location filename="../../NewDownloadDialog.ui" line="303"/>
         <source>OK(&amp;O)</source>
         <translation>确定(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="367"/>
+        <location filename="../../NewDownloadDialog.ui" line="310"/>
         <source>Cancel(&amp;C)</source>
         <translation>取消(&amp;C)</translation>
     </message>
-</context>
-<context>
-    <name>QObject</name>
     <message>
-        <source>%1 Day %2 Hours %3 Minutes %4 Seconds</source>
-        <translation type="vanished">%1 天 %2 小时 %3 分钟 %4 秒</translation>
-    </message>
-    <message>
-        <source>%1 Hours %2 Minutes %3 Seconds</source>
-        <translation type="vanished">%1 小时 %2 分钟 %3 秒</translation>
-    </message>
-    <message>
-        <source>%1 Minutes %2 Seconds</source>
-        <translation type="vanished">%1 分钟 %2 秒</translation>
-    </message>
-    <message>
-        <source>%1 Seconds</source>
-        <translation type="vanished">%1 秒</translation>
-    </message>
-    <message>
-        <source>Error</source>
-        <translation type="vanished">错误</translation>
-    </message>
-    <message>
-        <source>Failed in getting style sheet!</source>
-        <translation type="vanished">无法获取样式表！</translation>
+        <location filename="../../NewDownloadDialog.cpp" line="36"/>
+        <source>Select a download folder</source>
+        <translation>选择下载文件夹</translation>
     </message>
 </context>
 <context>
@@ -359,128 +491,101 @@ Please check whether the file exists and the application can access the file.</s
         <translation>高级设置</translation>
     </message>
     <message>
-        <location filename="../../SettingsAdvancedWidget.ui" line="27"/>
+        <location filename="../../SettingsAdvancedWidget.ui" line="29"/>
         <source>User-Agent:</source>
         <translation>User-Agent:</translation>
-    </message>
-    <message>
-        <source>Config User-Agent</source>
-        <translation type="vanished">配置 User-Agent</translation>
     </message>
 </context>
 <context>
     <name>SettingsBasicWidget</name>
     <message>
-        <location filename="../../SettingsBasicWidget.ui" line="14"/>
+        <location filename="../../SettingsBasicWidget.ui" line="5"/>
         <source>Basic Settings</source>
-        <translation>基础设置</translation>
+        <translation>基本设置</translation>
     </message>
     <message>
-        <location filename="../../SettingsBasicWidget.ui" line="52"/>
-        <source>Appereance:</source>
-        <translation>外观:</translation>
+        <location filename="../../SettingsBasicWidget.ui" line="22"/>
+        <source>Appearance</source>
+        <translation>外观</translation>
     </message>
     <message>
-        <location filename="../../SettingsBasicWidget.ui" line="77"/>
+        <location filename="../../SettingsBasicWidget.ui" line="23"/>
+        <source>Theme</source>
+        <translation>主题</translation>
+    </message>
+    <message>
+        <location filename="../../SettingsBasicWidget.ui" line="24"/>
+        <source>Language</source>
+        <translation>语言</translation>
+    </message>
+    <message>
+        <location filename="../../SettingsBasicWidget.ui" line="27"/>
         <source>System Settings</source>
-        <translation>系统设置</translation>
+        <translation>跟随系统</translation>
     </message>
     <message>
-        <location filename="../../SettingsBasicWidget.ui" line="82"/>
+        <location filename="../../SettingsBasicWidget.ui" line="28"/>
         <source>Light</source>
         <translation>浅色主题</translation>
     </message>
     <message>
-        <location filename="../../SettingsBasicWidget.ui" line="87"/>
+        <location filename="../../SettingsBasicWidget.ui" line="29"/>
         <source>Dark</source>
         <translation>深色主题</translation>
     </message>
     <message>
-        <location filename="../../SettingsBasicWidget.ui" line="27"/>
-        <source>Language:</source>
-        <translation>语言:</translation>
+        <location filename="../../SettingsBasicWidget.ui" line="73"/>
+        <source>Application</source>
+        <translation>应用</translation>
     </message>
     <message>
-        <location filename="../../SettingsBasicWidget.cpp" line="15"/>
+        <location filename="../../SettingsBasicWidget.ui" line="75"/>
+        <source>Automatic upgrade</source>
+        <translation>自动更新</translation>
+    </message>
+    <message>
+        <location filename="../../SettingsBasicWidget.cpp" line="21"/>
+        <location filename="../../SettingsBasicWidget.cpp" line="88"/>
         <source>System Language</source>
-        <translation>系统语言</translation>
+        <translation>跟随系统</translation>
     </message>
     <message>
-        <source>简体中文</source>
-        <translation type="vanished">简体中文</translation>
-    </message>
-    <message>
-        <source>繁体中文</source>
-        <translation type="vanished">繁体中文</translation>
-    </message>
-    <message>
-        <source>English</source>
-        <translation type="vanished">English</translation>
-    </message>
-    <message>
-        <location filename="../../SettingsBasicWidget.ui" line="102"/>
-        <source>Startup:</source>
-        <translation>启动:</translation>
-    </message>
-    <message>
-        <location filename="../../SettingsBasicWidget.ui" line="236"/>
+        <location filename="../../SettingsBasicWidget.ui" line="74"/>
         <source>Open at login</source>
         <translation>自启动</translation>
     </message>
     <message>
-        <source>Display main interface after automatic startup</source>
-        <translation type="vanished">自启动时显示主界面</translation>
+        <location filename="../../SettingsBasicWidget.ui" line="59"/>
+        <source>Resume unfinished downloads</source>
+        <translation>自动继续未完成的下载</translation>
     </message>
     <message>
-        <location filename="../../SettingsBasicWidget.ui" line="212"/>
-        <source>Automatically resume all unfinished tasks</source>
-        <translation>自动恢复所有未完成的下载任务</translation>
+        <location filename="../../SettingsBasicWidget.ui" line="45"/>
+        <source>Download defaults</source>
+        <translation>下载默认设置</translation>
     </message>
     <message>
-        <location filename="../../SettingsBasicWidget.ui" line="170"/>
+        <location filename="../../SettingsBasicWidget.ui" line="46"/>
         <source>Default Path:</source>
         <translation>默认保存位置:</translation>
     </message>
     <message>
-        <location filename="../../SettingsBasicWidget.ui" line="186"/>
-        <source>Select(&amp;S)</source>
-        <translation>选择(&amp;S)</translation>
+        <location filename="../../SettingsBasicWidget.ui" line="50"/>
+        <source>&amp;Browse…</source>
+        <translation>浏览…(&amp;B)</translation>
     </message>
     <message>
-        <location filename="../../SettingsBasicWidget.ui" line="224"/>
-        <source>Task Management:</source>
-        <translation>任务管理:</translation>
-    </message>
-    <message>
-        <location filename="../../SettingsBasicWidget.ui" line="116"/>
+        <location filename="../../SettingsBasicWidget.ui" line="55"/>
         <source>Download Splits:</source>
         <translation>下载分片数:</translation>
     </message>
     <message>
-        <source>Automatically jump to the download page after creating a new task</source>
-        <translation type="vanished">创建任务后自动跳转到下载页面</translation>
-    </message>
-    <message>
-        <location filename="../../SettingsBasicWidget.ui" line="200"/>
-        <source>Notify after download completion</source>
+        <location filename="../../SettingsBasicWidget.ui" line="60"/>
+        <source>Notify when downloads finish</source>
         <translation>下载完成后通知</translation>
     </message>
     <message>
-        <source>No confirmation required before deleting tasks</source>
-        <translation type="vanished">删除任务前无需确认</translation>
-    </message>
-    <message>
-        <location filename="../../SettingsBasicWidget.ui" line="142"/>
-        <source>Automatic upgrade:</source>
-        <translation>自动更新:</translation>
-    </message>
-    <message>
-        <location filename="../../SettingsBasicWidget.ui" line="154"/>
-        <source>Enable</source>
-        <translation>启用</translation>
-    </message>
-    <message>
-        <location filename="../../SettingsBasicWidget.cpp" line="44"/>
+        <location filename="../../SettingsBasicWidget.cpp" line="66"/>
         <source>Select a folder for file saving</source>
         <translation>选择默认保存位置</translation>
     </message>
@@ -488,38 +593,19 @@ Please check whether the file exists and the application can access the file.</s
 <context>
     <name>SettingsWidget</name>
     <message>
-        <location filename="../../SettingsWidget.ui" line="20"/>
+        <location filename="../../SettingsWidget.ui" line="14"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../../SettingsWidget.ui" line="36"/>
+        <location filename="../../SettingsWidget.ui" line="30"/>
         <source>Basic Settings</source>
-        <translation>基础设置</translation>
+        <translation>基本设置</translation>
     </message>
     <message>
-        <location filename="../../SettingsWidget.ui" line="54"/>
+        <location filename="../../SettingsWidget.ui" line="43"/>
         <source>Advanced Settings</source>
         <translation>高级设置</translation>
-    </message>
-</context>
-<context>
-    <name>UserAgentConfigDialog</name>
-    <message>
-        <source>Config User-Agent</source>
-        <translation type="vanished">配置 User-Agent</translation>
-    </message>
-    <message>
-        <source>User-Agent：</source>
-        <translation type="vanished">User-Agent：</translation>
-    </message>
-    <message>
-        <source>OK(&amp;O)</source>
-        <translation type="vanished">确定(&amp;O)</translation>
-    </message>
-    <message>
-        <source>Cancel(&amp;C)</source>
-        <translation type="vanished">取消(&amp;C)</translation>
     </message>
 </context>
 </TS>

@@ -18,6 +18,9 @@ public:
     explicit SettingsWidget(QWidget* parent = nullptr);
     ~SettingsWidget() override;
 
+protected:
+    void changeEvent(QEvent* event) override;
+
 private:
     Ui::SettingsWidget* ui;
     SettingsBasicWidget* basicWidget;

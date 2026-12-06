@@ -4,76 +4,75 @@
 #include <QClipboard>
 #include <QDesktopServices>
 #include <QDir>
+#include <QEvent>
+#include <QFileInfo>
+#include <QLocale>
 #include <QMessageBox>
 #include <QUrl>
 
-#include "Logger.hpp"
-
-FileInformationWidget::FileInformationWidget(QString FileName, QString SavedFilePath, QString URL, qint64 FileSize,
-                                             QString Status, QWidget* parent)
-    : QWidget(parent), ui(new Ui::FileInformationWidget), fileName(FileName), savedFilePath(SavedFilePath), url(URL),
-      fileSize(FileSize), status(Status)
+FileInformationWidget::FileInformationWidget(const DownloadTaskRecord& task, QWidget* parent)
+    : QDialog(parent), ui(new Ui::FileInformationWidget), task_(task)
 {
     ui->setupUi(this);
+
+    const bool completed = task.state == DownloadTaskState::Completed;
+    const bool singleFile = completed && task.files.size() == 1;
+    const QFileInfo target(singleFile ? task.files.front() : task.destination);
+    const auto path = target.absoluteFilePath();
+    const auto folder = !singleFile && task.destinationKind == flowd::DestinationKind::Directory
+        ? path : target.absolutePath();
+
+    ui->taskNameEdit->setText(target.fileName());
+    ui->savePathEdit->setText(QDir::toNativeSeparators(path));
+    refreshStatus();
+    ui->urlEdit->setText(task.source);
+    // Start with the beginning of each field visible, even when its value needs scrolling.
+    for (auto* field : {ui->taskNameEdit, ui->savePathEdit, ui->urlEdit})
+        field->setCursorPosition(0);
+
+    ui->btnOpenFolder->setEnabled(QFileInfo(folder).isDir());
+    ui->btnOpen->setEnabled(completed && !task.files.isEmpty() && target.exists());
+
+    connect(ui->btnOpenFolder, &QPushButton::clicked, this, [this, folder] {
+        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(folder)))
+            QMessageBox::warning(this, tr("Error"), tr("Could not open the download folder."));
+    });
+    connect(ui->btnOpen, &QPushButton::clicked, this, [this, path] {
+        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
+            QMessageBox::warning(this, tr("Error"), tr("Could not open the downloaded file or folder."));
+    });
+    connect(ui->btnCopyLink, &QPushButton::clicked, this, [url = task.source] { QApplication::clipboard()->setText(url); });
+    connect(ui->btnClose, &QPushButton::clicked, this, &QDialog::reject);
+
+    // Fit the styled layout before the native dialog is positioned.
+    resize(size().expandedTo(sizeHint()));
 }
 
-void FileInformationWidget::iniUi()
+FileInformationWidget::~FileInformationWidget() { delete ui; }
+
+void FileInformationWidget::refreshStatus()
 {
-    // remove frame
-    this->setWindowFlags(Qt::Popup);
+    const auto& task = task_;
+    QString status;
+    switch (task.state) {
+    case DownloadTaskState::Running: status = tr("Downloading"); break;
+    case DownloadTaskState::Pausing: status = tr("Pausing…"); break;
+    case DownloadTaskState::Paused: status = tr("Paused"); break;
+    case DownloadTaskState::Failed: status = task.error.isEmpty() ? tr("Failed") : tr("Failed: %1").arg(task.error); break;
+    case DownloadTaskState::Completed: status = tr("Completed"); break;
+    }
 
-    // make the text of label selectable
-    ui->labSavePath->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    ui->labTaskName->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    ui->labUrl->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    ui->labFileSize->setTextInteractionFlags(Qt::TextSelectableByMouse);
-
-    // set details of the target file
-    ui->labSavePath->setText(tr("Save to: %1").arg(savedFilePath));
-    ui->labTaskName->setText(tr("Task Name: %1").arg(fileName));
-    ui->labUrl->setText(tr("URL: %1").arg(url));
-    ui->labFileSize->setText(tr("File Size: %1").arg(fileSize));
+    ui->fileSizeEdit->setText(task.total < 0 ? tr("Unknown") : QLocale().formattedDataSize(task.total));
+    ui->statusEdit->setText(status);
+    ui->fileSizeEdit->setCursorPosition(0);
+    ui->statusEdit->setCursorPosition(0);
 }
 
-void FileInformationWidget::connectSlots()
+void FileInformationWidget::changeEvent(QEvent* event)
 {
-    connect(ui->btnOpenFolder, &QPushButton::clicked, this, [&] {
-        if (!QDesktopServices::openUrl(QUrl(savedFilePath))) {
-            QMessageBox::critical(this, tr("Error"),
-                                  tr("Failed in opening %1 !\nPlease check whether the folder exists and the "
-                                     "application can access the folder.")
-                                      .arg(QDir::toNativeSeparators(savedFilePath)));
-            spdlog::error("Failed in opening {} !", QDir::toNativeSeparators(savedFilePath));
-        }
-    });
-    connect(ui->btnOpen, &QPushButton::clicked, this, [&] {
-        QFileInfo fileInfo(savedFilePath, fileName);
-        QString savedFilePathName = fileInfo.absoluteFilePath();
-        QUrl fileUrl = QUrl::fromLocalFile(savedFilePathName);
-        if (!QDesktopServices::openUrl(fileUrl)) {
-            QMessageBox::critical(this, tr("Error"),
-                                  tr("Failed in opening %1 !\nPlease check whether the file exists and the "
-                                     "application can access the file.")
-                                      .arg(QDir::toNativeSeparators(savedFilePathName)));
-            spdlog::error("Failed in opening {} !", QDir::toNativeSeparators(savedFilePathName));
-        }
-    });
-    connect(ui->btnDelete, &QPushButton::clicked, this, [&] {
-        // TODO:Add delete logic
-    });
-    connect(ui->btnCopyLink, &QPushButton::clicked, this, [&] {
-        QClipboard* systemClipboard = QApplication::clipboard();
-        systemClipboard->setText(url);
-        QMessageBox::information(this, tr("Information"), tr("Url %1 copied!").arg(url));
-        spdlog::info("Url {} copied!", url);
-    });
-    connect(ui->btnRestart, &QPushButton::clicked, this, [&] {
-        // TODO:Add the logic of restart the task
-    });
-    connect(ui->btnOpen, &QPushButton::clicked, this, [&] {});
-}
-
-FileInformationWidget::~FileInformationWidget()
-{
-    delete ui;
+    QDialog::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange) {
+        ui->retranslateUi(this);
+        refreshStatus();
+    }
 }

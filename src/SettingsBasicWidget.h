@@ -16,8 +16,9 @@ public:
     ~SettingsBasicWidget() override;
 
 protected:
-    void initSettings();
+    void changeEvent(QEvent* event) override;
 
 private:
+    void initSettings();
     Ui::SettingsBasicWidget* ui;
 };
