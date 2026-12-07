@@ -47,7 +47,7 @@ DownloadItemWidget QPushButton#pauseButton:enabled:hover { background: @hover@; 
 DownloadItemWidget QPushButton#pauseButton:focus { border-color: @focus@; }
 
 QListWidget#downloadingListWidget, QListWidget#completedListWidget, QScrollArea#settingsScroll,
-QWidget#settingsScrollContent { background: transparent; border: none; }
+QScrollArea#advancedSettingsScroll { background: transparent; border: none; }
 QTabWidget#tabWidget::pane { border: none; padding-top: 9px; }
 QTabBar::tab, QPushButton#basicTabButton, QPushButton#advanceTabButton {
     background: transparent; border: 1px solid transparent; border-radius: 8px;

@@ -56,7 +56,6 @@
         <item><widget class="QSpinBox" name="threadCountSpinBox"><property name="maximumSize"><size><width>134</width><height>16777215</height></size></property><property name="singleStep"><number>4</number></property></widget></item>
        </layout>
       </item>
-      <item><widget class="QCheckBox" name="autoContinueCheckBox"><property name="text"><string>Resume unfinished downloads</string></property></widget></item>
       <item><widget class="QCheckBox" name="notifyOnFinishedCheckBox"><property name="text"><string>Notify when downloads finish</string></property></widget></item>
      </layout>
     </widget>
@@ -72,7 +71,6 @@
       <property name="spacing"><number>8</number></property>
       <item><widget class="QLabel" name="applicationTitle"><property name="uiRole" stdset="0"><string notr="true">sectionTitle</string></property><property name="text"><string>Application</string></property></widget></item>
       <item><widget class="QCheckBox" name="autoStartupCheckBox"><property name="text"><string>Open at login</string></property></widget></item>
-      <item><widget class="QCheckBox" name="autoUpgradeCheckBox"><property name="text"><string>Automatic upgrade</string></property></widget></item>
      </layout>
     </widget>
    </item>

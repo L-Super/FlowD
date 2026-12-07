@@ -9,8 +9,10 @@
 #include <windows.h>
 #endif
 
+#include "AppConfig.h"
 #include "GuiLanguage.h"
 #include "GuiTheme.h"
+#include "LoginStartup.h"
 #include "Logger.hpp"
 #include "MainWindow.h"
 #include "AppPaths.h"
@@ -59,6 +61,12 @@ int main(int argc, char* argv[])
 #ifdef Q_OS_WIN
     spdlog::info("Current Windows system is Windows 11 or greater: {}", utils::isWin11OrGreater());
 #endif
+
+    if (AppConfig::instance().getBasic<bool>("auto_startup").value_or(false)) {
+        const auto error = setOpenAtLogin(true);
+        if (!error.isEmpty())
+            spdlog::warn("Could not register open at login: {}", error.toStdString());
+    }
 
     MainWindow w;
     w.show();

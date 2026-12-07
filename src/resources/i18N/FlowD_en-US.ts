@@ -293,11 +293,6 @@ Please check whether the file exists and the application can access the file.</t
         <translation>User-Agent：</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="210"/>
-        <source>Authentication：</source>
-        <translation>Authentication：</translation>
-    </message>
-    <message>
         <location filename="../../NewDownloadDialog.ui" line="253"/>
         <source>Referer：</source>
         <translation>Referer：</translation>
@@ -435,11 +430,6 @@ Please check whether the file exists and the application can access the file.</t
         <translation type="vanished">Display main interface after automatic startup</translation>
     </message>
     <message>
-        <location filename="../../SettingsBasicWidget.ui" line="212"/>
-        <source>Automatically resume all unfinished tasks</source>
-        <translation>Automatically resume all unfinished tasks</translation>
-    </message>
-    <message>
         <location filename="../../SettingsBasicWidget.ui" line="170"/>
         <source>Default Path:</source>
         <translation>Default Path:</translation>
@@ -471,11 +461,6 @@ Please check whether the file exists and the application can access the file.</t
     <message>
         <source>No confirmation required before deleting tasks</source>
         <translation type="vanished">No confirmation required before deleting tasks</translation>
-    </message>
-    <message>
-        <location filename="../../SettingsBasicWidget.ui" line="142"/>
-        <source>Automatic upgrade:</source>
-        <translation></translation>
     </message>
     <message>
         <location filename="../../SettingsBasicWidget.ui" line="154"/>

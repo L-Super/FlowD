@@ -72,6 +72,7 @@ if (BUILD_GUI)
             DownloadListWidget.cpp DownloadListWidget.h DownloadListWidget.ui
             DownloadItemWidget.cpp DownloadItemWidget.h DownloadItemWidget.ui
             HelpWidget.cpp HelpWidget.h HelpWidget.ui
+            LoginStartup.cpp LoginStartup.h
             SettingsWidget.cpp SettingsWidget.h SettingsWidget.ui
             SettingsBasicWidget.cpp SettingsBasicWidget.h SettingsBasicWidget.ui
             SettingsAdvancedWidget.cpp SettingsAdvancedWidget.h SettingsAdvancedWidget.ui

@@ -3,12 +3,14 @@
 
 #include <QEvent>
 #include <QFileDialog>
+#include <QMessageBox>
 #include <QSignalBlocker>
 #include <QStandardPaths>
 
 #include "AppConfig.h"
 #include "GuiLanguage.h"
 #include "GuiTheme.h"
+#include "LoginStartup.h"
 #include "core/DownloadService.h"
 
 #include <limits>
@@ -50,27 +52,35 @@ SettingsBasicWidget::SettingsBasicWidget(QWidget* parent) : QWidget(parent), ui(
             ui->languageComboBox->setCurrentIndex(ui->languageComboBox->findData(savedGuiLanguage()));
         }
     });
-    connect(ui->autoStartupCheckBox, &QCheckBox::toggled, this,
-            [](bool checked) { AppConfig::instance().setBasic("auto_startup", checked); });
-    connect(ui->autoContinueCheckBox, &QCheckBox::toggled, this,
-            [](bool checked) { AppConfig::instance().setBasic("auto_continue", checked); });
+    connect(ui->autoStartupCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
+        const auto error = setOpenAtLogin(checked);
+        if (error.isEmpty()) {
+            AppConfig::instance().setBasic("auto_startup", checked);
+            return;
+        }
+        const QSignalBlocker blocker(ui->autoStartupCheckBox);
+        ui->autoStartupCheckBox->setChecked(!checked);
+        QMessageBox::warning(this, tr("Open at login"), error.toHtmlEscaped());
+    });
     connect(ui->notifyOnFinishedCheckBox, &QCheckBox::toggled, this,
             [](bool checked) { AppConfig::instance().setBasic("notify_on_finished", checked); });
-    connect(ui->autoUpgradeCheckBox, &QCheckBox::toggled, this,
-            [](bool checked) { AppConfig::instance().setBasic("auto_upgrade", checked); });
     connect(ui->threadCountSpinBox, &QSpinBox::valueChanged, this,
             [](int value) { AppConfig::instance().setBasic("thread_count", value); });
+    connect(ui->savePathLineEdit, &QLineEdit::editingFinished, this, [this] {
+        const auto path = ui->savePathLineEdit->text().trimmed();
+        AppConfig::instance().setBasic("save_path", QDir::fromNativeSeparators(path).toStdString());
+    });
     connect(ui->selectPathButton, &QPushButton::clicked, this, [this] {
-        QString defaultPath = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+        auto defaultPath = ui->savePathLineEdit->text().trimmed();
+        if (defaultPath.isEmpty())
+            defaultPath = ui->savePathLineEdit->placeholderText();
         QString selectedPath =
             QFileDialog::getExistingDirectory(this, tr("Select a folder for file saving"), defaultPath);
-        if (!selectedPath.isEmpty() && defaultPath != selectedPath) {
+        if (!selectedPath.isEmpty()) {
             ui->savePathLineEdit->setText(QDir::toNativeSeparators(selectedPath));
             AppConfig::instance().setBasic("save_path", selectedPath.toStdString());
         }
     });
-
-    // TODO: when leave this widget, check it weather be changed, if changed, save it
 }
 
 SettingsBasicWidget::~SettingsBasicWidget()
@@ -99,11 +109,6 @@ void SettingsBasicWidget::initSettings()
         ui->autoStartupCheckBox->setChecked(autoStartup.value());
     }
 
-    auto autoContinue = AppConfig::instance().getBasic<bool>("auto_continue");
-    if (autoContinue.has_value()) {
-        ui->autoContinueCheckBox->setChecked(autoContinue.value());
-    }
-
     auto savePath = AppConfig::instance().getBasic<std::string>("save_path");
     if (savePath.has_value()) {
         ui->savePathLineEdit->setText(QString::fromStdString(savePath.value()));
@@ -112,11 +117,6 @@ void SettingsBasicWidget::initSettings()
     auto notifyOnFinished = AppConfig::instance().getBasic<bool>("notify_on_finished");
     if (notifyOnFinished.has_value()) {
         ui->notifyOnFinishedCheckBox->setChecked(notifyOnFinished.value());
-    }
-
-    auto autoUpgrade = AppConfig::instance().getBasic<bool>("auto_upgrade");
-    if (autoUpgrade.has_value()) {
-        ui->autoUpgradeCheckBox->setChecked(autoUpgrade.value());
     }
 
     const auto threadCount = AppConfig::instance().getBasic<int>("thread_count").value_or(flowd::DownloadOptions{}.workers);

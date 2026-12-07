@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QByteArray>
 #include <QString>
 #include <QStringList>
 
@@ -46,9 +47,16 @@ struct DownloadDestination {
     DestinationKind kind = DestinationKind::Automatic;
 };
 
+struct HttpRequestHeaders {
+    QByteArray userAgent;
+    QByteArray referer;
+    QByteArray cookie;
+};
+
 struct HttpDownloadOptions {
     std::optional<std::int64_t> blockSize; // Explicit bytes; absent means automatic for HTTP ranges.
     FileWriteMode writer = FileWriteMode::Mapped;
+    HttpRequestHeaders headers = {};
 };
 
 struct DownloadOptions {

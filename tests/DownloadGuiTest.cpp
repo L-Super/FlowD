@@ -218,7 +218,7 @@ bool checksAdvancedDownloadLayout()
         return false;
 
     const auto editors = advanced->findChildren<QPlainTextEdit*>();
-    if (editors.size() != 4)
+    if (editors.size() != 3 || advanced->findChild<QPlainTextEdit*>("plainAuthentication"))
         return false;
     for (auto* editor : editors) {
         editor->setPlainText(QString("abcdef0123456789").repeated(160));
@@ -282,7 +282,8 @@ bool checkTaskDetails(QListWidget* list, int row, const QString& path, const QSt
     return copied && details.isNull();
 }
 
-bool addThroughDialog(MainWindow& window, const QString& source, const QString& directory)
+bool addThroughDialog(MainWindow& window, const QString& source, const QString& directory,
+                      bool customHeaders = false, const QString& fileName = {})
 {
     bool failed = false;
     QTimer watchdog;
@@ -295,18 +296,25 @@ bool addThroughDialog(MainWindow& window, const QString& source, const QString& 
         }
     });
     watchdog.start(1000);
-    QTimer::singleShot(0, &window, [source, directory] {
+    QTimer::singleShot(0, &window, [source, directory, customHeaders, fileName] {
         auto* dialog = QApplication::activeModalWidget();
         dialog->findChild<QPlainTextEdit*>("urlTextEdit")->setPlainText(source);
         dialog->findChild<QLineEdit*>("savePathLineEdit")->setText(directory);
+        dialog->findChild<QLineEdit*>("fileNameLineEdit")->setText(fileName);
         dialog->findChild<QSpinBox*>("spinThreadCount")->setValue(1);
+        if (customHeaders) {
+            dialog->findChild<QCheckBox*>("advancedCheckBox")->setChecked(true);
+            dialog->findChild<QPlainTextEdit*>("plainUserAgent")->setPlainText("FlowD-Task-Test/1");
+            dialog->findChild<QPlainTextEdit*>("plainReferer")->setPlainText("https://example.test/downloads");
+            dialog->findChild<QPlainTextEdit*>("plainCookie")->setPlainText("session=test-value");
+        }
         dialog->findChild<QPushButton*>("okButton")->click();
     });
     window.findChild<QToolButton*>("newDownloadToolButton")->click();
     return !failed;
 }
 
-bool checksTimedOutDownload(const QTemporaryDir& folder)
+bool checksTimedOutDownload(const QTemporaryDir& folder, const QTemporaryDir& appData)
 {
     QTcpServer server;
     if (!server.listen(QHostAddress::LocalHost))
@@ -331,8 +339,8 @@ bool checksTimedOutDownload(const QTemporaryDir& folder)
         });
     });
 
-    const auto logPath = folder.filePath("下载日志.log");
-    Log::instance("flowd-gui-test", logPath);
+    const auto logPath = appData.filePath("flowd-gui-test.log");
+    Log::instance("flowd-gui-test", QFile::encodeName(logPath).toStdString());
     Log::setLevel(1);
     MainWindow window(folder.filePath("timeout-history.db"));
     window.show();
@@ -440,10 +448,21 @@ bool checksWorkspaceLayout(const QTemporaryDir& folder)
         scroll->verticalScrollBar()->maximum() == 0 || subtitle->isVisible())
         return layoutFailure("settings scroll range");
     scroll->verticalScrollBar()->setValue(scroll->verticalScrollBar()->maximum());
-    auto* upgrade = window.findChild<QCheckBox*>("autoUpgradeCheckBox");
-    if (!upgrade || !scroll->viewport()->rect().contains(upgrade->mapTo(scroll->viewport(), upgrade->rect().center())))
+    auto* loginStartup = window.findChild<QCheckBox*>("autoStartupCheckBox");
+    if (!loginStartup || !scroll->viewport()->rect().contains(
+            loginStartup->mapTo(scroll->viewport(), loginStartup->rect().center())))
         return layoutFailure("last settings control");
 
+    auto* basicTab = window.findChild<QPushButton*>("basicTabButton");
+    auto* advancedTab = window.findChild<QPushButton*>("advanceTabButton");
+    advancedTab->click();
+    QApplication::processEvents();
+    const auto* advancedScroll = window.findChild<QScrollArea*>("advancedSettingsScroll");
+    const auto* agentEdit = window.findChild<QLineEdit*>("userAgentLineEdit");
+    if (!advancedScroll || !advancedScroll->isVisible() || advancedScroll->verticalScrollBar()->maximum() ||
+        advancedScroll->horizontalScrollBar()->maximum() || !agentEdit || !agentEdit->isVisible())
+        return layoutFailure("independent advanced settings layout");
+    basicTab->click();
     if (!applyGuiLanguage("zh-CN"))
         return layoutFailure("Chinese translation");
     QApplication::processEvents();
@@ -454,6 +473,10 @@ bool checksWorkspaceLayout(const QTemporaryDir& folder)
         return layoutFailure("localized settings layout");
 
     window.findChild<QToolButton*>("helpToolButton")->click();
+    const auto* projectLink = window.findChild<QLabel*>("projectLink");
+    if (!projectLink || !projectLink->isVisible() || !projectLink->openExternalLinks() ||
+        !projectLink->text().contains("https://github.com/L-Super/FlowD"))
+        return layoutFailure("project link");
     if (!subtitle->isVisible() || subtitle->text().isEmpty())
         return layoutFailure("help subtitle");
     page->removeTask(task.id);
@@ -614,7 +637,8 @@ int main(int argc, char** argv)
         return fail("Advanced download inputs must stay readable and scrollable when expanded");
     constexpr auto block = flowd::MiB; // Auto minimum for this small fixture with one worker.
     const QByteArray data = QByteArray(block, 'x') + QByteArray(13, 'y');
-    const auto output = folder.filePath("gui-test.bin");
+    const QString customName = "重命名的文件.bin";
+    const auto output = folder.filePath(customName);
     const auto history = folder.filePath("history.db");
     const auto completedFile = folder.filePath("completed.bin");
     const auto longPendingFile = folder.filePath(QString(180, QChar('a')) + ".bin");
@@ -626,13 +650,26 @@ int main(int argc, char** argv)
     bool hold = true;
     int firstBlockRequests = 0;
     int finalBlockRequests = 0;
-    QObject::connect(&server, &QTcpServer::newConnection, &server, [&] {
-        auto* socket = server.nextPendingConnection();
+    bool expectTaskHeaders = true;
+    bool requestsMatchHeaders = true;
+    QTcpServer redirected;
+    if (!redirected.listen(QHostAddress::LocalHost))
+        return fail("Cannot set up the redirected HTTP origin");
+    const auto acceptConnection = [&](QTcpServer& listener) {
+        auto* socket = listener.nextPendingConnection();
+        const bool isOriginalOrigin = &listener == &server;
         QObject::connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
-        QObject::connect(socket, &QTcpSocket::readyRead, &server, [&, socket] {
+        QObject::connect(socket, &QTcpSocket::readyRead, &listener, [&, socket, isOriginalOrigin] {
             if (!socket->peek(socket->bytesAvailable()).contains("\r\n\r\n"))
                 return;
             const auto headers = socket->readAll().toLower();
+            const bool expectsPrivate = expectTaskHeaders && isOriginalOrigin;
+            const bool hasPrivate = headers.contains("\r\nreferer: https://example.test/downloads\r\n") &&
+                headers.contains("\r\ncookie: session=test-value\r\n");
+            const bool hasNoPrivate = !headers.contains("\r\nreferer:") && !headers.contains("\r\ncookie:");
+            const QByteArray expectedAgent = expectTaskHeaders ? "flowd-task-test/1" : "flowd-gui-test/1";
+            requestsMatchHeaders &= headers.contains("\r\nuser-agent: " + expectedAgent + "\r\n") &&
+                (expectsPrivate ? hasPrivate : hasNoPrivate);
             qint64 offset = 0;
             qint64 length = 1;
             if (headers.contains("\r\nrange: bytes=0-" + QByteArray::number(block - 1) + "\r\n")) {
@@ -640,6 +677,13 @@ int main(int argc, char** argv)
                 length = block;
             } else if (headers.contains("\r\nrange: bytes=" + QByteArray::number(block) + '-' +
                                         QByteArray::number(block + 12) + "\r\n")) {
+                if (expectsPrivate) {
+                    socket->write("HTTP/1.1 302 Found\r\nConnection: close\r\nContent-Length: 0\r\n"
+                                  "Location: http://127.0.0.1:" + QByteArray::number(redirected.serverPort()) +
+                                  "/gui-test.bin\r\n\r\n");
+                    socket->disconnectFromHost();
+                    return;
+                }
                 ++finalBlockRequests;
                 if (hold)
                     return;
@@ -654,7 +698,9 @@ int main(int argc, char** argv)
             socket->write(data.constData() + offset, length);
             socket->disconnectFromHost();
         });
-    });
+    };
+    QObject::connect(&server, &QTcpServer::newConnection, &server, [&] { acceptConnection(server); });
+    QObject::connect(&redirected, &QTcpServer::newConnection, &redirected, [&] { acceptConnection(redirected); });
 
     const auto source = QString{"http://127.0.0.1:%1/gui-test.bin"}.arg(server.serverPort());
     {
@@ -740,8 +786,13 @@ int main(int argc, char** argv)
         if (!confirmRemoval(completed, 0, true, false, QMessageBox::Ok) ||
             completed->count() != 0 || !QFile::exists(completedFile))
             return fail("Removing only the history affected the file");
-        if (!addThroughDialog(window, source, folder.path()))
-            return fail("Could not add the first GUI task");
+        auto* configuredPath = window.findChild<QLineEdit*>("savePathLineEdit");
+        configuredPath->setText(folder.path());
+        QMetaObject::invokeMethod(configuredPath, "editingFinished");
+        auto* userAgent = window.findChild<QLineEdit*>("userAgentLineEdit");
+        userAgent->insert("FlowD-GUI-Test/1");
+        if (!addThroughDialog(window, source, {}, true, customName))
+            return fail("Could not add a GUI task using the configured default directory");
         if (!until([&] { return finalBlockRequests == 1; }) || active->count() != 2)
             return fail("The original GUI did not start a real background transfer");
         if (!checkTaskDetails(active, 1, output, source, "Downloading", false))
@@ -754,32 +805,43 @@ int main(int argc, char** argv)
             return fail("An incomplete task offered to delete a finished output or did not cancel removal");
     }
     {
+        expectTaskHeaders = false;
         MainWindow window(history);
         auto* active = window.findChild<QListWidget*>("downloadingListWidget");
         auto* completed = window.findChild<QListWidget*>("completedListWidget");
         if (active->count() != 2 || completed->count() != 0)
             return fail("Paused task did not survive restart or deleted completed task reappeared");
+        if (action(active, 1, "pauseButton")->text() != "Continue" ||
+            window.findChild<QLineEdit*>("userAgentLineEdit")->text() != "FlowD-GUI-Test/1")
+            return fail("Manual pause or custom User-Agent did not survive reopening the window");
         hold = false;
         action(active, 1, "pauseButton")->click();
         if (!until([&] { return completed->count() == 1; }) || active->count() != 1 ||
-            firstBlockRequests != 1 || finalBlockRequests != 2)
+            firstBlockRequests != 1 || finalBlockRequests != 2 || !QFile::exists(output) ||
+            QFile::exists(folder.filePath("gui-test.bin")))
             return fail("GUI after restart did not request only the missing range");
         const auto second = folder.filePath("下载 папка");
         if (!QDir().mkpath(second))
             return fail("Cannot create second destination");
-        if (!addThroughDialog(window, source, second))
-            return fail("Could not add the second GUI task");
-        if (!until([&] { return completed->count() == 2; }) ||
-            !QFile::exists(QDir(second).filePath("gui-test.bin")))
-            return fail("The same URI could not be downloaded to another destination");
+        hold = true;
+        if (!addThroughDialog(window, source, second) || !until([&] { return finalBlockRequests == 3; }))
+            return fail("Could not start the second GUI task");
     }
     {
         MainWindow window(history);
+        auto* active = window.findChild<QListWidget*>("downloadingListWidget");
+        auto* resume = active->count() == 2 ? action(active, 1, "pauseButton") : nullptr;
+        if (!resume || resume->text() != "Continue")
+            return fail("A download interrupted by shutdown must reopen paused");
+        hold = false;
+        resume->click();
         window.show();
         window.findChild<QTabWidget*>("tabWidget")->setCurrentIndex(1);
         auto* completed = window.findChild<QListWidget*>("completedListWidget");
-        if (completed->count() != 2)
-            return fail("Completed tasks did not survive restart with distinct identities");
+        if (!until([&] { return completed->count() == 2; }) ||
+            !QFile::exists(folder.filePath("下载 папка/gui-test.bin")) ||
+            firstBlockRequests != 2 || finalBlockRequests != 4 || !requestsMatchHeaders)
+            return fail("Interrupted task did not resume from checkpoint or HTTP headers differed from expectations");
 
         const auto secondOutput = folder.filePath("下载 папка/gui-test.bin");
         const auto backup = secondOutput + ".backup";
@@ -807,7 +869,7 @@ int main(int argc, char** argv)
     QFile file(output);
     if (!file.open(QIODevice::ReadOnly) || file.readAll() != data)
         return fail("GUI published incorrect bytes");
-    const bool timeoutLogged = checksTimedOutDownload(folder);
+    const bool timeoutLogged = checksTimedOutDownload(folder, appData);
     spdlog::shutdown(); // Close the log file before the temporary directory is removed on Windows.
     if (!timeoutLogged)
         return fail("GUI did not report or log an incomplete download timeout correctly");

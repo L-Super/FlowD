@@ -43,6 +43,10 @@ if(BUILD_GUI)
 
     add_executable(flowd-gui-test DownloadGuiTest.cpp)
     target_link_libraries(flowd-gui-test PRIVATE flowd_widgets Qt6::Network)
+    find_package(Qt6 REQUIRED COMPONENTS Gui)
+    if(TARGET Qt6::QOffscreenIntegrationPlugin)
+        qt_import_plugins(flowd-gui-test INCLUDE Qt6::QOffscreenIntegrationPlugin)
+    endif()
     add_test(NAME flowd-gui-test COMMAND flowd-gui-test)
     set_tests_properties(flowd-gui-test PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     # The offscreen Windows plugin may not discover system fonts on its own.

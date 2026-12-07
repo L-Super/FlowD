@@ -51,17 +51,14 @@
     </layout>
    </item>
    <item>
-    <widget class="QScrollArea" name="settingsScroll">
-     <property name="frameShape"><enum>QFrame::Shape::NoFrame</enum></property>
-     <property name="widgetResizable"><bool>true</bool></property>
-     <widget class="QWidget" name="settingsScrollContent">
-      <layout class="QVBoxLayout" name="settingsScrollLayout">
-       <property name="leftMargin"><number>0</number></property>
-       <property name="topMargin"><number>0</number></property>
-       <property name="rightMargin"><number>0</number></property>
-       <property name="bottomMargin"><number>0</number></property>
-       <item><widget class="QStackedWidget" name="stackedWidget"/></item>
-      </layout>
+    <widget class="QStackedWidget" name="stackedWidget">
+     <widget class="QScrollArea" name="settingsScroll">
+      <property name="frameShape"><enum>QFrame::Shape::NoFrame</enum></property>
+      <property name="widgetResizable"><bool>true</bool></property>
+     </widget>
+     <widget class="QScrollArea" name="advancedSettingsScroll">
+      <property name="frameShape"><enum>QFrame::Shape::NoFrame</enum></property>
+      <property name="widgetResizable"><bool>true</bool></property>
      </widget>
     </widget>
    </item>

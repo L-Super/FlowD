@@ -13,8 +13,8 @@ SettingsWidget::SettingsWidget(QWidget* parent)
 {
     ui->setupUi(this);
 
-    ui->stackedWidget->insertWidget(0, basicWidget);
-    ui->stackedWidget->insertWidget(1, advancedWidget);
+    ui->settingsScroll->setWidget(basicWidget);
+    ui->advancedSettingsScroll->setWidget(advancedWidget);
     ui->stackedWidget->setCurrentIndex(0);
 
     ui->basicTabButton->setChecked(true);
@@ -27,7 +27,7 @@ SettingsWidget::SettingsWidget(QWidget* parent)
     });
     connect(ui->advanceTabButton, &QPushButton::clicked, this, [this] {
         ui->stackedWidget->setCurrentIndex(1);
-        ui->settingsScroll->verticalScrollBar()->setValue(0);
+        ui->advancedSettingsScroll->verticalScrollBar()->setValue(0);
         ui->basicTabButton->setChecked(false);
         ui->advanceTabButton->setChecked(true);
     });

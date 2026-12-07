@@ -159,7 +159,8 @@ private:
 DownloadExpected<void> downloadRangesInParallel(PartialDownloadFile& file, FileWriteMode writer,
                                                 const HttpResourceInfo& remote, HttpResumeCheckpoint& checkpoint,
                                                 const QString& state, int workerCount, const CancellationCheck& cancelled,
-                                                DownloadProgressReporter& progress, std::uint64_t logId)
+                                                DownloadProgressReporter& progress, std::uint64_t logId,
+                                                const HttpRequestHeaders& headers, const QUrl& source)
 {
     const auto alreadyDone = checkpoint.completedBytes();
     progress.start(remote.size, alreadyDone, true);
@@ -233,7 +234,7 @@ DownloadExpected<void> downloadRangesInParallel(PartialDownloadFile& file, FileW
     };
     auto worker = [&] {
         try {
-            HttpTransferClient http(abort, logId);
+            HttpTransferClient http(abort, logId, headers, source);
             while (!abort()) {
                 qint64 index;
                 {
@@ -441,7 +442,7 @@ DownloadExpected<QStringList> detail::runHttpDownload(const DownloadOptions& opt
                     QString{"Output already exists; it will not be overwritten: %1"}.arg(output));
     if (stopRequested(cancelled))
         return cancelledDownload();
-    HttpTransferClient http(cancelled, options.logId);
+    HttpTransferClient http(cancelled, options.logId, options.http.headers, requested);
     const auto remote = http.probeResource(requested);
     if (!remote)
         return std::unexpected(remote.error());
@@ -514,7 +515,8 @@ DownloadExpected<QStringList> detail::runHttpDownload(const DownloadOptions& opt
                     return std::unexpected(std::move(stored.error()));
             }
             if (auto transferred = downloadRangesInParallel(*file, writer, *remote, *checkpoint, state,
-                                                            options.workers, cancelled, progress, options.logId);
+                                                            options.workers, cancelled, progress, options.logId,
+                                                            options.http.headers, requested);
                 !transferred)
                 return std::unexpected(std::move(transferred.error()));
         } else {

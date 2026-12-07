@@ -9,7 +9,6 @@
 #include <spdlog/spdlog.h>
 
 #include <algorithm>
-#include <array>
 #include <memory>
 #include <optional>
 #include <limits>
@@ -93,22 +92,38 @@ bool isHttpUrl(const QUrl& url)
            (url.scheme() == "http" || url.scheme() == "https");
 }
 
-HttpTransferClient::HttpTransferClient(const CancellationCheck& cancel, std::uint64_t logId)
-    : cancel_(cancel), logId_(logId) {}
+HttpTransferClient::HttpTransferClient(const CancellationCheck& cancel, std::uint64_t logId,
+                                       const HttpRequestHeaders& headers, const QUrl& source)
+    : cancel_(cancel), logId_(logId), requestHeaders_(headers), source_(source) {}
 
 DownloadExpected<void> HttpTransferClient::performGet(const QUrl& url, const QByteArray& range, const QByteArray& etag,
                         const std::function<DownloadExpected<BodyAction>(QNetworkReply&)>& headers,
-                        const BodyConsumer& consume, RequestKind kind)
+                        const BodyConsumer& consume, RequestKind kind, int redirectsLeft)
 {
     if (cancel_ && cancel_())
         return cancelledDownload();
     QNetworkRequest request(url);
-    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    const bool hasPrivateHeaders = !requestHeaders_.cookie.isEmpty() || !requestHeaders_.referer.isEmpty();
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, hasPrivateHeaders
+        ? QNetworkRequest::ManualRedirectPolicy : QNetworkRequest::NoLessSafeRedirectPolicy);
     request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
     request.setMaximumRedirectsAllowed(10);
     constexpr int transferTimeoutMs = 30'000;
     request.setTransferTimeout(transferTimeoutMs);
     request.setRawHeader("Accept-Encoding", "identity");
+    if (!requestHeaders_.userAgent.isEmpty())
+        request.setRawHeader("User-Agent", requestHeaders_.userAgent);
+    if (!requestHeaders_.cookie.isEmpty())
+        request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
+    if (hasPrivateHeaders && url.scheme() == source_.scheme() && url.host() == source_.host()) {
+        const int defaultPort = url.scheme() == "https" ? 443 : 80;
+        if (url.port(defaultPort) == source_.port(defaultPort)) {
+            if (!requestHeaders_.referer.isEmpty())
+                request.setRawHeader("Referer", requestHeaders_.referer);
+            if (!requestHeaders_.cookie.isEmpty())
+                request.setRawHeader("Cookie", requestHeaders_.cookie);
+        }
+    }
     if (!range.isEmpty())
         request.setRawHeader("Range", range);
     if (!etag.isEmpty())
@@ -124,7 +139,8 @@ DownloadExpected<void> HttpTransferClient::performGet(const QUrl& url, const QBy
     qint64 bodyBytes = 0;
     QElapsedTimer lastBody;
     lastBody.start();
-    std::array<char, 128 * 1024> buffer;
+    QByteArray buffer(128 * 1024, Qt::Uninitialized);
+    QUrl redirect;
     auto abortWith = [&](DownloadError error) {
         failure = std::move(error);
         reply->abort();
@@ -132,6 +148,15 @@ DownloadExpected<void> HttpTransferClient::performGet(const QUrl& url, const QBy
     auto receive = [&]() -> DownloadExpected<void> {
         if (!checked) {
             const int code = status(*reply);
+            if (hasPrivateHeaders) {
+                const auto target = reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
+                if (!target.isEmpty()) {
+                    redirect = url.resolved(target);
+                    skipped = true;
+                    reply->abort();
+                    return {};
+                }
+            }
             if (code == 0 || (code >= 300 && code < 400 && !reply->isFinished()))
                 return {};
             if (!isHttpUrl(reply->url()))
@@ -191,6 +216,14 @@ DownloadExpected<void> HttpTransferClient::performGet(const QUrl& url, const QBy
         loop.exec();
     if (failure)
         return std::unexpected(std::move(*failure));
+    if (!redirect.isEmpty()) {
+        if (redirectsLeft == 0 || !isHttpUrl(redirect) ||
+            (url.scheme() == "https" && redirect.scheme() != "https"))
+            return fail(DownloadErrorCode::InvalidResponse, "Invalid, insecure, or excessive HTTP redirects");
+        ticker.stop();
+        reply.reset();
+        return performGet(redirect, range, etag, headers, consume, kind, redirectsLeft - 1);
+    }
     // If a server closes without answering the Range probe, allow one normal GET.
     // Never swallow disconnects after a response or during a payload transfer.
     if (kind == RequestKind::RangeProbe && !checked && status(*reply) == 0 &&

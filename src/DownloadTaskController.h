@@ -14,13 +14,15 @@ public:
     explicit DownloadTaskController(const QString& historyPath);
     ~DownloadTaskController() override;
     void restore();
-    QString add(const QString& source, const QString& directory, int workers);
+    QString add(const QString& source, const QString& directory, int workers,
+                const flowd::HttpRequestHeaders& headers = {}, const QString& fileName = {});
     void toggle(const QString& id);
     void remove(const QString& id, bool deleteFiles);
 
 signals:
     void changed(const DownloadTaskRecord& task);
     void progress(const DownloadTaskRecord& task, double speed);
+    void completed(const DownloadTaskRecord& task);
     void removed(const QString& id);
     void persistenceError(const QString& error);
     void fileRemovalError(const QString& error);
@@ -28,6 +30,7 @@ signals:
 private:
     struct Entry {
         DownloadTaskRecord task;
+        flowd::HttpRequestHeaders headers;
         std::future<std::pair<flowd::DownloadResult, flowd::DownloadProgress>> outcome;
         std::jthread worker;
     };

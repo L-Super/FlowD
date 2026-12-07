@@ -182,6 +182,14 @@
 <context>
     <name>DownloadTaskController</name>
     <message>
+        <source>Enter a valid file name without a path.</source>
+        <translation>请输入有效的文件名，无需填写路径。</translation>
+    </message>
+    <message>
+        <source>Enter each HTTP header value on a single line without control characters.</source>
+        <translation>请在单行内输入每个 HTTP 请求头值，且不要使用控制字符。</translation>
+    </message>
+    <message>
         <location filename="../../DownloadTaskController.cpp" line="92"/>
         <source>The destination already exists. It will not be overwritten.</source>
         <translation>目标已存在，不会被覆盖。</translation>
@@ -320,6 +328,10 @@
 <context>
     <name>HelpWidget</name>
     <message>
+        <source>Project</source>
+        <translation>项目地址</translation>
+    </message>
+    <message>
         <location filename="../../HelpWidget.ui" line="14"/>
         <source>Help</source>
         <translation>帮助</translation>
@@ -348,6 +360,10 @@
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>Download complete</source>
+        <translation>下载完成</translation>
+    </message>
     <message>
         <location filename="../../MainWindow.ui" line="51"/>
         <location filename="../../MainWindow.cpp" line="153"/>
@@ -408,6 +424,14 @@
 <context>
     <name>NewDownloadDialog</name>
     <message>
+        <source>Use name from URL</source>
+        <translation>使用链接中的文件名</translation>
+    </message>
+    <message>
+        <source>Kept for this session only</source>
+        <translation>仅在本次运行期间保留</translation>
+    </message>
+    <message>
         <location filename="../../NewDownloadDialog.ui" line="14"/>
         <source>Create a Download Task</source>
         <translation>新建下载任务</translation>
@@ -448,11 +472,6 @@
         <translation>User-Agent：</translation>
     </message>
     <message>
-        <location filename="../../NewDownloadDialog.ui" line="168"/>
-        <source>Authentication：</source>
-        <translation>身份验证：</translation>
-    </message>
-    <message>
         <location filename="../../NewDownloadDialog.ui" line="206"/>
         <source>Referer：</source>
         <translation>Referer：</translation>
@@ -485,6 +504,10 @@
 </context>
 <context>
     <name>SettingsAdvancedWidget</name>
+    <message>
+        <source>Leave blank to use the default User-Agent</source>
+        <translation>留空则使用默认 User-Agent</translation>
+    </message>
     <message>
         <location filename="../../SettingsAdvancedWidget.ui" line="14"/>
         <source>Advanced Settings</source>
@@ -539,11 +562,6 @@
         <translation>应用</translation>
     </message>
     <message>
-        <location filename="../../SettingsBasicWidget.ui" line="75"/>
-        <source>Automatic upgrade</source>
-        <translation>自动更新</translation>
-    </message>
-    <message>
         <location filename="../../SettingsBasicWidget.cpp" line="21"/>
         <location filename="../../SettingsBasicWidget.cpp" line="88"/>
         <source>System Language</source>
@@ -553,11 +571,6 @@
         <location filename="../../SettingsBasicWidget.ui" line="74"/>
         <source>Open at login</source>
         <translation>自启动</translation>
-    </message>
-    <message>
-        <location filename="../../SettingsBasicWidget.ui" line="59"/>
-        <source>Resume unfinished downloads</source>
-        <translation>自动继续未完成的下载</translation>
     </message>
     <message>
         <location filename="../../SettingsBasicWidget.ui" line="45"/>

@@ -12,6 +12,7 @@ QT_END_NAMESPACE
 class DownloadTaskController;
 
 class QButtonGroup;
+class QSystemTrayIcon;
 class DownloadListWidget;
 class HelpWidget;
 class SettingsWidget;
@@ -42,6 +43,7 @@ private:
     SettingsWidget* settingsWidget;
     HelpWidget* helpWidget;
     QButtonGroup* buttonGroup;
+    QSystemTrayIcon* trayIcon = nullptr;
     bool sidebarMinimized = false;
     std::unique_ptr<DownloadTaskController> controller;
 };

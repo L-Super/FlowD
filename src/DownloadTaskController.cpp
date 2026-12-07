@@ -1,9 +1,11 @@
 #include "DownloadTaskController.h"
+#include "AppConfig.h"
 
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QRandomGenerator>
+#include <QRegularExpression>
 #include <QUuid>
 
 #include <algorithm>
@@ -80,9 +82,24 @@ void DownloadTaskController::restore()
         emit persistenceError(history_.error());
 }
 
-QString DownloadTaskController::add(const QString& source, const QString& directory, int workers)
+QString DownloadTaskController::add(const QString& source, const QString& directory, int workers,
+                                    const flowd::HttpRequestHeaders& headers, const QString& fileName)
 {
-    const flowd::DownloadOptions options{source.toStdString(), {directory, flowd::DestinationKind::Directory}, workers, false, {}};
+    flowd::DownloadDestination output{directory, flowd::DestinationKind::Directory};
+    if (!fileName.isEmpty()) {
+        static const QRegularExpression invalid(R"([<>:"/\\|?*\x00-\x1f\x7f])");
+        static const QRegularExpression device(R"(^(CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³])(?:\.|$))",
+                                               QRegularExpression::CaseInsensitiveOption);
+        if (invalid.match(fileName).hasMatch() || device.match(fileName).hasMatch() ||
+            fileName.endsWith(u'.') || fileName.endsWith(u' '))
+            return tr("Enter a valid file name without a path.");
+        output = {QDir(directory).filePath(fileName), flowd::DestinationKind::File};
+    }
+    const flowd::DownloadOptions options{source.toStdString(), output, workers, false, {}};
+    for (const auto* header : {&headers.userAgent, &headers.referer, &headers.cookie}) {
+        if (std::ranges::any_of(*header, [](unsigned char c) { return (c < 32 && c != '\t') || c == 127; }))
+            return tr("Enter each HTTP header value on a single line without control characters.");
+    }
     const auto target = flowd::prepareDownload(options);
     if (!target)
         return target.error().message;
@@ -107,6 +124,7 @@ QString DownloadTaskController::add(const QString& source, const QString& direct
     const auto id = task.id;
     auto& entry = tasks_[id];
     entry.task = std::move(task);
+    entry.headers = headers;
     start(entry);
     return {};
 }
@@ -187,8 +205,17 @@ void DownloadTaskController::start(Entry& entry)
 {
     auto& task = entry.task;
     const auto logId = QRandomGenerator::global()->generate64() | 1;
-    const flowd::DownloadOptions options{task.source.toStdString(), {task.destination, task.destinationKind},
+    flowd::DownloadOptions options{task.source.toStdString(), {task.destination, task.destinationKind},
                                        task.workers, false, {}, logId};
+    options.http.headers = entry.headers;
+    if (options.http.headers.userAgent.isEmpty()) {
+        auto agent = QString::fromStdString(AppConfig::instance().getAdvance<std::string>("user_agent").value_or(""));
+        for (auto& character : agent) {
+            if (character.unicode() < 32 || character.unicode() == 127)
+                character = u' ';
+        }
+        options.http.headers.userAgent = agent.trimmed().toUtf8();
+    }
     const auto id = task.id;
     task.error.clear();
     spdlog::info("download [{}] GUI attempt started; requested_workers={}", logId, task.workers);
@@ -248,6 +275,8 @@ void DownloadTaskController::finish(const QString& id, const flowd::DownloadResu
     apply(entry, result, last);
     save(entry.task);
     emit changed(entry.task);
+    if (entry.task.state == DownloadTaskState::Completed)
+        emit completed(entry.task);
 }
 
 void DownloadTaskController::apply(Entry& entry, const flowd::DownloadResult& result, const flowd::DownloadProgress& last)

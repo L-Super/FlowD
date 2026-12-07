@@ -4,6 +4,7 @@
 #include "core/DownloadService.h"
 
 #include <QClipboard>
+#include <QDir>
 #include <QEvent>
 #include <QFileDialog>
 #include <QLayout>
@@ -16,7 +17,9 @@ NewDownloadDialog::NewDownloadDialog(QWidget* parent) : QDialog(parent), ui(new 
 {
     ui->setupUi(this);
 
-    ui->savePathLineEdit->setPlaceholderText(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation));
+    const auto defaultPath = QString::fromStdString(AppConfig::instance().getBasic<std::string>("save_path").value_or(""));
+    ui->savePathLineEdit->setPlaceholderText(defaultPath.isEmpty()
+        ? QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) : QDir::toNativeSeparators(defaultPath));
     ui->spinThreadCount->setRange(1, std::numeric_limits<int>::max());
     const auto configuredThreads = AppConfig::instance().getBasic<int>("thread_count").value_or(flowd::DownloadOptions{}.workers);
     ui->spinThreadCount->setValue(configuredThreads);
@@ -51,7 +54,7 @@ void NewDownloadDialog::showAdvanceOption(bool expanded)
 {
     if (expanded) {
         // Keep two readable lines plus the editor's document and frame padding.
-        for (auto* editor : {ui->plainUserAgent, ui->plainAuthentication, ui->plainReferer, ui->plainCookie}) {
+        for (auto* editor : {ui->plainUserAgent, ui->plainReferer, ui->plainCookie}) {
             editor->ensurePolished();
             const auto twoLineHeight = 2 * editor->fontMetrics().lineSpacing() + 24;
             editor->setMinimumHeight(qMax(editor->minimumSizeHint().height(), twoLineHeight));
@@ -80,9 +83,21 @@ QString NewDownloadDialog::saveFilePath()
     return ui->savePathLineEdit->text();
 }
 
+QString NewDownloadDialog::fileName() const
+{
+    return ui->fileNameLineEdit->text().trimmed();
+}
+
 unsigned int NewDownloadDialog::threadCount()
 {
     return ui->spinThreadCount->value();
+}
+
+flowd::HttpRequestHeaders NewDownloadDialog::requestHeaders() const
+{
+    return {ui->plainUserAgent->toPlainText().trimmed().toUtf8(),
+            ui->plainReferer->toPlainText().trimmed().toUtf8(),
+            ui->plainCookie->toPlainText().trimmed().toUtf8()};
 }
 
 void NewDownloadDialog::changeEvent(QEvent* event)

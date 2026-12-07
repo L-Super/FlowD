@@ -3,20 +3,21 @@
 
 #include <QButtonGroup>
 #include <QEvent>
+#include <QFileInfo>
 #include <QKeySequence>
 #include <QMessageBox>
 #include <QShortcut>
 #include <QStandardPaths>
-
+#include <QSystemTrayIcon>
 
 #include "AppConfig.h"
 #include "GuiTheme.h"
 
 #include "DownloadListWidget.h"
+#include "DownloadTaskController.h"
 #include "HelpWidget.h"
 #include "NewDownloadDialog.h"
 #include "SettingsWidget.h"
-#include "DownloadTaskController.h"
 
 #include "utils/AppPaths.h"
 #include "version.h"
@@ -62,21 +63,50 @@ MainWindow::MainWindow(const QString& historyPath, QWidget* parent)
     connect(ui->newDownloadToolButton, &QToolButton::clicked, this, &MainWindow::newDownloadTask);
     connect(downloadListWidget, &DownloadListWidget::newDownloadRequested, this, &MainWindow::newDownloadTask);
     connect(controller.get(), &DownloadTaskController::changed, downloadListWidget, &DownloadListWidget::updateTask);
-    connect(controller.get(), &DownloadTaskController::progress, downloadListWidget, &DownloadListWidget::updateProgress);
+    connect(controller.get(), &DownloadTaskController::progress, downloadListWidget,
+            &DownloadListWidget::updateProgress);
     connect(controller.get(), &DownloadTaskController::removed, downloadListWidget, &DownloadListWidget::removeTask);
-    connect(downloadListWidget, &DownloadListWidget::toggleRequested, controller.get(), &DownloadTaskController::toggle);
-    connect(downloadListWidget, &DownloadListWidget::removeRequested, controller.get(), &DownloadTaskController::remove);
-    connect(controller.get(), &DownloadTaskController::persistenceError, this, [this](const QString& error) {
-        QMessageBox::warning(this, tr("Download history"), tr("Could not update download history: %1").arg(error));
-    }, Qt::QueuedConnection);
-    connect(controller.get(), &DownloadTaskController::fileRemovalError, this, [this](const QString& error) {
-        auto* box = new QMessageBox(QMessageBox::Warning, tr("Remove download"), error, QMessageBox::Ok, this);
-        box->setAttribute(Qt::WA_DeleteOnClose);
-        box->setWindowModality(Qt::WindowModal);
-        box->setTextFormat(Qt::PlainText);
-        box->setInformativeText(tr("The download was not removed from the list."));
-        box->show();
-    }, Qt::QueuedConnection);
+    connect(downloadListWidget, &DownloadListWidget::toggleRequested, controller.get(),
+            &DownloadTaskController::toggle);
+    connect(downloadListWidget, &DownloadListWidget::removeRequested, controller.get(),
+            &DownloadTaskController::remove);
+    connect(
+        controller.get(), &DownloadTaskController::persistenceError, this,
+        [this](const QString& error) {
+            QMessageBox::warning(this, tr("Download history"), tr("Could not update download history: %1").arg(error));
+        },
+        Qt::QueuedConnection);
+    connect(
+        controller.get(), &DownloadTaskController::fileRemovalError, this,
+        [this](const QString& error) {
+            auto* box = new QMessageBox(QMessageBox::Warning, tr("Remove download"), error, QMessageBox::Ok, this);
+            box->setAttribute(Qt::WA_DeleteOnClose);
+            box->setWindowModality(Qt::WindowModal);
+            box->setTextFormat(Qt::PlainText);
+            box->setInformativeText(tr("The download was not removed from the list."));
+            box->show();
+        },
+        Qt::QueuedConnection);
+    connect(controller.get(), &DownloadTaskController::completed, this, [this](const DownloadTaskRecord& task) {
+        if (!AppConfig::instance().getBasic<bool>("notify_on_finished").value_or(false))
+            return;
+        const auto path = task.files.isEmpty() ? task.destination : task.files.constFirst();
+        const auto filename = QFileInfo(path).fileName();
+        if (QSystemTrayIcon::isSystemTrayAvailable() && QSystemTrayIcon::supportsMessages()) {
+            if (!trayIcon) {
+                trayIcon = new QSystemTrayIcon(windowIcon(), this);
+                trayIcon->setToolTip("FlowD");
+                connect(trayIcon, &QSystemTrayIcon::messageClicked, this, [this] {
+                    if (isMinimized())
+                        showNormal();
+                    raise();
+                    activateWindow();
+                });
+            }
+            trayIcon->show();
+            trayIcon->showMessage(tr("Download complete"), filename);
+        }
+    });
     controller->restore();
 }
 
@@ -90,8 +120,8 @@ void MainWindow::minimizeSidebar(bool minimize)
     ui->sidebar->setFixedWidth(minimize ? 65 : 193);
     ui->brandLabel->setVisible(!minimize);
     const auto mode = minimize ? Qt::ToolButtonIconOnly : Qt::ToolButtonTextBesideIcon;
-    for (auto* button : {ui->downloadListToolButton, ui->settingsToolButton, ui->helpToolButton,
-                         ui->newDownloadToolButton}) {
+    for (auto* button :
+         {ui->downloadListToolButton, ui->settingsToolButton, ui->helpToolButton, ui->newDownloadToolButton}) {
         button->setToolButtonStyle(mode);
         button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     }
@@ -99,8 +129,8 @@ void MainWindow::minimizeSidebar(bool minimize)
 
 void MainWindow::refreshNavigationText()
 {
-    for (auto* button : {ui->downloadListToolButton, ui->settingsToolButton, ui->helpToolButton,
-                         ui->newDownloadToolButton})
+    for (auto* button :
+         {ui->downloadListToolButton, ui->settingsToolButton, ui->helpToolButton, ui->newDownloadToolButton})
         button->setToolTip(button->text());
     ui->menuToolButton->setToolTip(sidebarMinimized ? tr("Expand sidebar") : tr("Collapse sidebar"));
     ui->menuToolButton->setAccessibleName(ui->menuToolButton->toolTip());
@@ -144,7 +174,8 @@ void MainWindow::newDownloadTask()
             if (directory.isEmpty())
                 directory = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
         }
-        const auto error = controller->add(dialog.downloadUrl(), directory, static_cast<int>(dialog.threadCount()));
+        const auto error = controller->add(dialog.downloadUrl(), directory, static_cast<int>(dialog.threadCount()),
+                                           dialog.requestHeaders(), dialog.fileName());
         if (error.isEmpty()) {
             toolButtonClicked(0);
             ui->downloadListToolButton->setChecked(true);

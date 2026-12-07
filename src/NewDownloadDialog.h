@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/DownloadService.h"
+
 #include <QDialog>
 
 QT_BEGIN_NAMESPACE
@@ -17,7 +19,9 @@ public:
 
     QString downloadUrl();
     QString saveFilePath();
+    QString fileName() const;
     unsigned int threadCount();
+    flowd::HttpRequestHeaders requestHeaders() const;
 
 protected:
     void changeEvent(QEvent* event) override;
