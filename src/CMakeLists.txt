@@ -126,7 +126,8 @@ get_filename_component(QtBinDir "${QMakeExecutable}" DIRECTORY)
 find_program(QT_DEPLOY_EXECUTABLE windeployqt macdeployqt HINTS "${QtBinDir}")
 
 message(STATUS "Qt deployment tool: ${QT_DEPLOY_EXECUTABLE}")
-if (WIN32)
+get_target_property(QtCoreLibraryType Qt${QT_VERSION_MAJOR}::Core TYPE)
+if (WIN32 AND NOT QtCoreLibraryType STREQUAL "STATIC_LIBRARY")
     add_custom_command(TARGET FlowD
             POST_BUILD
             # Deploy the Qt Application
